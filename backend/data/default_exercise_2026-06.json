@@ -1,0 +1,50 @@
+{
+  "month": "2026-06",
+  "records": [
+    {
+      "id": "exercise_20260609_153014_bbd3",
+      "action": "散步",
+      "duration": 30,
+      "durationUnit": "分钟",
+      "intensity": "低",
+      "feeling": "轻松",
+      "time": "2026-06-09T07:30:13.511Z",
+      "source": "regex",
+      "createdAt": "2026-06-09T15:30:14.072427"
+    },
+    {
+      "id": "exercise_20260610_203548_678e",
+      "action": "快走",
+      "duration": 25,
+      "durationUnit": "分钟",
+      "intensity": "中",
+      "feeling": "还好",
+      "time": "2026-06-10T12:35:48.169Z",
+      "source": "regex",
+      "createdAt": "2026-06-10T20:35:48.484378"
+    },
+    {
+      "id": "exercise_20260610_232152_726e",
+      "action": "太极",
+      "duration": 20,
+      "durationUnit": "分钟",
+      "intensity": "低",
+      "feeling": "轻松",
+      "time": "2026-06-10T15:21:51.526Z",
+      "source": "regex",
+      "createdAt": "2026-06-10T23:21:52.092393"
+    },
+    {
+      "id": "exercise_20260611_200559_7a39",
+      "action": "散步",
+      "duration": null,
+      "durationUnit": "分钟",
+      "intensity": "",
+      "feeling": "",
+      "time": "2026-06-11T12:05:59.235Z",
+      "source": "regex",
+      "createdAt": "2026-06-11T20:05:59.762979"
+    }
+  ],
+  "statistics": {}
+}

@@ -1,0 +1,121 @@
+{
+  "month": "2026-06",
+  "records": [
+    {
+      "id": "med_20260609_163110_cc98",
+      "drugName": "降压药",
+      "dose": {
+        "amount": 1,
+        "unit": "次"
+      },
+      "source": "reminder",
+      "createdAt": "2026-06-09T16:31:10.985627",
+      "time": "2026-06-09T16:31:10.985633"
+    },
+    {
+      "id": "med_20260610_232024_9b7d",
+      "drugName": "阿司匹林",
+      "dose": {
+        "amount": null,
+        "unit": ""
+      },
+      "time": "2026-06-10T15:20:24.048Z",
+      "person": "self",
+      "notes": "",
+      "source": "regex",
+      "createdAt": "2026-06-10T23:20:24.359775"
+    },
+    {
+      "id": "med_20260614_215029_392e",
+      "drugName": "降压药",
+      "dose": {
+        "amount": 1,
+        "unit": "次"
+      },
+      "source": "reminder",
+      "adherenceStatus": "missed",
+      "statusLabel": "漏服",
+      "reminderId": "remind_20260614_211207_60f2",
+      "missedSource": "auto_timeout",
+      "createdAt": "2026-06-14T21:50:29.396569",
+      "time": "2026-06-14T21:50:29.396575"
+    },
+    {
+      "id": "med_20260614_215913_6672",
+      "drugName": "感冒药",
+      "dose": {
+        "amount": 1,
+        "unit": "包"
+      },
+      "time": "2026-06-14T13:59:13.641Z",
+      "person": "self",
+      "notes": "",
+      "source": "chat",
+      "recordType": "chat",
+      "createdAt": "2026-06-14T21:59:13.950242"
+    },
+    {
+      "id": "med_20260614_220416_2665",
+      "drugName": "阿司匹林",
+      "dose": {
+        "amount": 1,
+        "unit": "次"
+      },
+      "source": "reminder",
+      "recordType": "reminder",
+      "adherenceStatus": "missed",
+      "statusLabel": "漏服",
+      "reminderId": "remind_20260614_214802_3b77",
+      "missedSource": "user_confirm",
+      "createdAt": "2026-06-14T22:04:16.805593",
+      "time": "2026-06-14T22:04:16.805600"
+    },
+    {
+      "id": "med_20260614_220421_d9c6",
+      "drugName": "阿司匹林",
+      "dose": {
+        "amount": 1,
+        "unit": "次"
+      },
+      "source": "reminder",
+      "recordType": "reminder",
+      "adherenceStatus": "missed",
+      "statusLabel": "漏服",
+      "reminderId": "remind_20260614_214802_3b77",
+      "missedSource": "user_confirm",
+      "createdAt": "2026-06-14T22:04:21.741665",
+      "time": "2026-06-14T22:04:21.741672"
+    },
+    {
+      "id": "med_20260614_221226_36a1",
+      "drugName": "降压药",
+      "dose": {
+        "amount": 1,
+        "unit": "次"
+      },
+      "source": "reminder",
+      "recordType": "reminder",
+      "adherenceStatus": "taken",
+      "statusLabel": "按时服用",
+      "reminderId": "remind_20260614_214153_b26f",
+      "confirmRound": 2,
+      "createdAt": "2026-06-14T22:12:26.563213",
+      "time": "2026-06-14T22:12:26.563221"
+    },
+    {
+      "id": "med_20260615_135836_2439",
+      "drugName": "降压药",
+      "dose": {
+        "amount": 1,
+        "unit": "粒"
+      },
+      "time": "2026-06-15T05:58:36.196Z",
+      "person": "self",
+      "notes": "",
+      "source": "chat",
+      "recordType": "chat",
+      "createdAt": "2026-06-15T13:58:36.199862"
+    }
+  ],
+  "statistics": {}
+}

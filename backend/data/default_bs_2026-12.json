@@ -1,0 +1,24 @@
+{
+  "month": "2026-12",
+  "records": [
+    {
+      "id": "bs_20261209_155256_5971",
+      "value": null,
+      "unit": "mmol/L",
+      "type": "",
+      "time": "2026-12-09T07:52:56.529Z",
+      "source": "llm",
+      "createdAt": "2026-12-09T15:52:56.535013"
+    },
+    {
+      "id": "bs_20261209_161102_9fda",
+      "value": null,
+      "unit": "mmol/L",
+      "type": "",
+      "time": "2026-12-09T08:11:02.408Z",
+      "source": "llm",
+      "createdAt": "2026-12-09T16:11:02.426062"
+    }
+  ],
+  "statistics": {}
+}

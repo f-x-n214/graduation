@@ -1,0 +1,17 @@
+[
+  {
+    "id": "alert_1781442626804_missed",
+    "type": "missed_medication",
+    "title": "漏服提醒",
+    "message": "在08:00的降压药未按时服用，请关注。",
+    "severity": "WARN",
+    "time": 1781442626804,
+    "data": {
+      "drugName": "降压药",
+      "reminderId": "rem_test",
+      "scheduledTime": "08:00",
+      "source": "user_confirm"
+    },
+    "source": "reminder_engine"
+  }
+]

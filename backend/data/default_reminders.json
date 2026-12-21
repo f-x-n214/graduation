@@ -1,0 +1,145 @@
+{
+  "reminders": [
+    {
+      "createdAt": "2026-05-10T21:40:43.566023",
+      "drugName": "降压药",
+      "enabled": false,
+      "frequency": "daily",
+      "id": "remind_20260510_214043_fb6b",
+      "message": "08:00 服用降压药",
+      "time": "22:00",
+      "type": "medication"
+    },
+    {
+      "createdAt": "2026-05-10T22:13:14.628846",
+      "drugName": "阿司匹林",
+      "enabled": false,
+      "frequency": "once",
+      "id": "remind_20260510_221314_7b8f",
+      "message": "",
+      "time": "22:15",
+      "type": "medication"
+    },
+    {
+      "createdAt": "2026-05-18T14:22:07.450841",
+      "drugName": "氨氯地平",
+      "enabled": false,
+      "frequency": "once",
+      "id": "remind_20260518_142207_c305",
+      "message": "",
+      "time": "15:00",
+      "type": "medication"
+    },
+    {
+      "createdAt": "2026-05-21T10:39:48.988659",
+      "drugName": "布洛芬",
+      "enabled": true,
+      "frequency": "daily",
+      "id": "remind_20260521_103948_491e",
+      "message": "",
+      "time": "10:00",
+      "type": "medication"
+    },
+    {
+      "id": "remind_20260528_084148_936e",
+      "type": "activity",
+      "drugName": "",
+      "time": "17:00",
+      "frequency": "daily",
+      "enabled": true,
+      "message": "傍晚散步时间到了",
+      "createdAt": "2026-05-28T08:41:48.146492"
+    },
+    {
+      "id": "remind_20260528_085507_1786",
+      "type": "temperature",
+      "drugName": "降压药",
+      "time": "09:00",
+      "frequency": "daily",
+      "enabled": true,
+      "message": "",
+      "createdAt": "2026-05-28T08:55:07.566158"
+    },
+    {
+      "id": "remind_20260528_100450_c272",
+      "type": "medication",
+      "drugName": "阿莫西林",
+      "time": "10:10",
+      "frequency": "once",
+      "enabled": false,
+      "message": "",
+      "createdAt": "2026-05-28T10:04:50.593711"
+    },
+    {
+      "id": "remind_20260608_164409_9e01",
+      "type": "medication",
+      "drugName": "降压药",
+      "time": "16:55",
+      "frequency": "once",
+      "enabled": false,
+      "message": "",
+      "createdAt": "2026-06-08T16:44:09.142524"
+    },
+    {
+      "id": "remind_20260611_161314_1ba4",
+      "type": "medication",
+      "drugName": "降压药",
+      "time": "17:00",
+      "frequency": "once",
+      "enabled": false,
+      "message": "",
+      "createdAt": "2026-06-11T16:13:14.051422"
+    },
+    {
+      "id": "remind_20260611_184237_1b52",
+      "type": "medication",
+      "drugName": "降压药",
+      "time": "20:00",
+      "frequency": "once",
+      "enabled": false,
+      "message": "",
+      "createdAt": "2026-06-11T18:42:37.220447"
+    },
+    {
+      "id": "remind_20260611_184331_bbcd",
+      "type": "medication",
+      "drugName": "降压药",
+      "time": "21:00",
+      "frequency": "once",
+      "enabled": false,
+      "message": "",
+      "createdAt": "2026-06-11T18:43:31.281918"
+    },
+    {
+      "id": "remind_20260614_211207_60f2",
+      "type": "medication",
+      "drugName": "降压药",
+      "time": "21:22",
+      "frequency": "once",
+      "enabled": false,
+      "message": "",
+      "createdAt": "2026-06-14T21:12:07.567908"
+    },
+    {
+      "id": "remind_20260614_224655_6d95",
+      "type": "medication",
+      "drugName": "降压药",
+      "time": "14:50",
+      "frequency": "once",
+      "enabled": true,
+      "message": "",
+      "createdAt": "2026-06-14T22:46:55.982872"
+    },
+    {
+      "id": "remind_20260615_140751_7291",
+      "type": "medication",
+      "drugName": "降压药",
+      "time": "14:17",
+      "frequency": "once",
+      "enabled": true,
+      "message": "",
+      "createdAt": "2026-06-15T14:07:51.621230"
+    }
+  ],
+  "userId": "default"
+}

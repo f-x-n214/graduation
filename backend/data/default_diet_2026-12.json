@@ -1,0 +1,20 @@
+{
+  "month": "2026-12",
+  "records": [
+    {
+      "id": "diet_20261209_154938_5f16",
+      "foods": [
+        "鸡蛋",
+        "粥"
+      ],
+      "meal": "",
+      "amount": "一碗",
+      "calories": null,
+      "note": "",
+      "time": "2026-12-09T07:49:38.926Z",
+      "source": "regex",
+      "createdAt": "2026-12-09T15:49:38.932036"
+    }
+  ],
+  "statistics": {}
+}

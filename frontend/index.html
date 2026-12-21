@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>银发健康助手</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  </head>
+  <body>
+    <!-- 语音播报悬浮控制条 -->
+    <div id="ttsControlBar" class="tts-control-bar" style="display: none;">
+      <div class="tts-control-bar__content">
+        <span class="tts-control-bar__label">正在播报</span>
+        <div class="tts-control-bar__progress"></div>
+        <div class="tts-control-bar__buttons">
+          <button class="tts-control-btn" id="ttsPauseBtn" onclick="ttsService.pause()">
+            <span class="material-icons">pause</span>
+          </button>
+          <button class="tts-control-btn" id="ttsResumeBtn" onclick="ttsService.resume()" style="display: none;">
+            <span class="material-icons">play_arrow</span>
+          </button>
+          <button class="tts-control-btn tts-control-btn--stop" onclick="ttsService.stop()">
+            <span class="material-icons">stop</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主要内容区域 - flex纵向布局让聊天区占满 -->
+    <main class="main main--chat">
+      <!-- 天气卡片 -->
+      <section class="weather-card" id="weatherCard" style="display: none;" onclick="showWeatherDetail()">
+        <div class="weather-card__icon" id="weatherIcon">☀️</div>
+        <div class="weather-card__info">
+          <div class="weather-card__temp" id="weatherTemp">--°C</div>
+          <div class="weather-card__desc" id="weatherDesc">--</div>
+        </div>
+        <div class="weather-card__extra">
+          <div class="weather-card__item">
+            <span class="material-icons weather-card__small-icon">water</span>
+            <span id="weatherHumidity">--%</span>
+          </div>
+          <div class="weather-card__item">
+            <span class="material-icons weather-card__small-icon">wind</span>
+            <span id="weatherWind">--</span>
+          </div>
+        </div>
+        <div class="weather-card__city" id="weatherCity">--</div>
+        <div class="weather-card__hint">点击查看健康建议 →</div>
+      </section>
+
+      <!-- 页面标题 + 快捷操作 合为一行 -->
+      <section class="top-bar">
+        <div class="top-bar__brand">
+          <span class="top-bar__icon">🤖</span>
+          <span class="top-bar__title">银发健康助手</span>
+        </div>
+        <div class="top-bar__actions">
+          <button class="top-bar__btn" onclick="sendMessage('记录血压')">
+            <span class="material-icons">monitor_heart</span>
+            <span>血压</span>
+          </button>
+          <button class="top-bar__btn" onclick="sendMessage('记录血糖')">
+            <span class="material-icons">bloodtype</span>
+            <span>血糖</span>
+          </button>
+          <button class="top-bar__btn" onclick="sendMessage('设置吃药提醒')">
+            <span class="material-icons">alarm</span>
+            <span>提醒</span>
+          </button>
+          <button class="top-bar__btn" onclick="showFamilyModal()">
+            <span class="material-icons">family_restroom</span>
+            <span>家人</span>
+          </button>
+          <button class="top-bar__btn" onclick="sendMessage('查看我的提醒')">
+            <span class="material-icons">list</span>
+            <span>查看</span>
+          </button>
+          <!-- 语音播报开关 -->
+          <div id="ttsToggle" class="tts-toggle tts-toggle--active" onclick="toggleTTS()">
+            <span class="tts-toggle__icon">🔊</span>
+            <span class="tts-toggle__label">播报</span>
+            <div class="tts-toggle__switch"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 智能问答区域 - flex:1 占满剩余空间 -->
+      <section class="chat-section" id="chatSection">
+        <!-- 聊天消息区域 -->
+        <div class="chat-container" id="chat" role="log" aria-live="polite">
+          <!-- 欢迎消息 -->
+          <div class="msg msg--assistant">
+            <div class="msg__avatar">🤖</div>
+            <div class="msg__bubble">
+              您好！我是银发健康助手，请问有什么可以帮您的？
+            </div>
+          </div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="chat-input">
+          <button id="voiceBtn" class="chat-input__voice-btn" aria-label="语音输入" title="点击说话">
+            <span class="material-icons">mic</span>
+          </button>
+          <input
+            id="input"
+            class="chat-input__field"
+            type="text"
+            placeholder="例如：今天散步30分钟 / 中午吃了米饭和青菜 / 血压 145/92"
+            aria-label="输入消息"
+          />
+          <button id="send" class="chat-input__btn" aria-label="发送">
+            <span class="material-icons">send</span>
+          </button>
+        </div>
+
+        <!-- 语音识别状态提示 -->
+        <div id="voiceStatus" class="voice-status" style="display: none;">
+          <div class="voice-status__icon">
+            <span class="material-icons">mic</span>
+          </div>
+          <div class="voice-status__text">正在听您说话...</div>
+          <div id="voiceTranscript" class="voice-status__transcript"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 告警通知容器 -->
+    <div id="alertContainer" class="alert-container"></div>
+
+    <!-- 紧急求助悬浮按钮 -->
+    <button class="emergency-btn" id="emergencyBtn" onclick="showEmergencyModal()">
+      <span class="material-icons emergency-btn__icon">emergency</span>
+      <span class="emergency-btn__text">紧急求助</span>
+    </button>
+
+    <!-- 紧急求助弹窗 -->
+    <!-- 天气详情弹窗 -->
+    <div class="weather-modal" id="weatherModal" style="display: none;">
+      <div class="weather-modal__overlay" onclick="hideWeatherModal()"></div>
+      <div class="weather-modal__content">
+        <div class="weather-modal__header">
+          <span class="weather-modal__icon" id="modalWeatherIcon">☀️</span>
+          <div class="weather-modal__title-row">
+            <span class="weather-modal__title" id="modalWeatherCity">天气详情</span>
+            <button class="weather-modal__close" onclick="hideWeatherModal()">✕</button>
+          </div>
+        </div>
+        
+        <div class="weather-modal__body">
+          <!-- 当前天气 -->
+          <div class="weather-modal__current">
+            <div class="weather-modal__temp-large" id="modalTemp">--°C</div>
+            <div class="weather-modal__desc" id="modalDesc">--</div>
+          </div>
+          
+          <!-- 详细信息 -->
+          <div class="weather-modal__details">
+            <div class="weather-modal__detail-item">
+              <span class="material-icons">thermostat</span>
+              <span>体感温度</span>
+              <span id="modalFeelsLike">--°C</span>
+            </div>
+            <div class="weather-modal__detail-item">
+              <span class="material-icons">water</span>
+              <span>湿度</span>
+              <span id="modalHumidity">--%</span>
+            </div>
+            <div class="weather-modal__detail-item">
+              <span class="material-icons">visibility</span>
+              <span>能见度</span>
+              <span id="modalVisibility">--km</span>
+            </div>
+            <div class="weather-modal__detail-item">
+              <span class="material-icons">gauge</span>
+              <span>气压</span>
+              <span id="modalPressure">--hPa</span>
+            </div>
+            <div class="weather-modal__detail-item">
+              <span class="material-icons">wind</span>
+              <span>风力</span>
+              <span id="modalWind">--</span>
+            </div>
+            <div class="weather-modal__detail-item">
+              <span class="material-icons">sunny</span>
+              <span>紫外线</span>
+              <span id="modalUV">--</span>
+            </div>
+          </div>
+          
+          <!-- 健康建议 -->
+          <div class="weather-modal__advisory">
+            <h3 class="weather-modal__section-title">🏥 今日健康建议</h3>
+            <div id="weatherAdvisoryList">
+              <p class="weather-advisory-item weather-advisory-item--loading">加载中...</p>
+            </div>
+          </div>
+
+          <!-- 穿衣建议 -->
+          <div class="weather-modal__clothing">
+            <h3 class="weather-modal__section-title">👔 今日穿衣建议</h3>
+            <p id="weatherClothingAdvice" class="weather-advisory-item">
+              --
+            </p>
+          </div>
+          
+          <!-- 活动建议 -->
+          <div class="weather-modal__recommendation">
+            <h3 class="weather-modal__section-title">🚶 今日活动建议</h3>
+            <p id="weatherRecommendation" class="weather-advisory-item">
+              --
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="emergency-modal" id="emergencyModal">
+      <div class="emergency-modal__overlay" onclick="hideEmergencyModal()"></div>
+      <div class="emergency-modal__content emergency-modal__content--large">
+        <div class="emergency-modal__header">
+          <span class="material-icons emergency-modal__icon">warning</span>
+          <span class="emergency-modal__title">紧急求助</span>
+          <button class="emergency-modal__close-btn" onclick="hideEmergencyModal()">✕</button>
+        </div>
+        <div class="emergency-modal__body">
+          <!-- 快速操作区 -->
+          <div class="emergency-quick-actions">
+            <button class="emergency-option-btn emergency-option-btn--primary" onclick="callEmergencyContact()">
+              <span class="material-icons emergency-option-btn__icon">phone</span>
+              <span class="emergency-option-btn__text">拨打紧急联系人</span>
+            </button>
+
+            <button class="emergency-option-btn emergency-option-btn--danger" onclick="call120()">
+              <span class="material-icons emergency-option-btn__icon">emergency</span>
+              <span class="emergency-option-btn__text">拨打120</span>
+            </button>
+          </div>
+          
+          <!-- 紧急联系人列表 -->
+          <div class="emergency-contacts-section">
+            <div class="emergency-contacts-header">
+              <span class="material-icons">contacts</span>
+              <span class="emergency-contacts-title">紧急联系人</span>
+              <button class="emergency-contacts-add-btn" onclick="showAddContactModal()">
+                <span class="material-icons">add</span>
+              </button>
+            </div>
+            <div id="emergencyContactsList" class="emergency-contacts-list">
+              <div class="emergency-contacts-empty">
+                <span class="material-icons">person_add</span>
+                <p>暂无紧急联系人</p>
+                <button class="btn btn--primary" onclick="showAddContactModal()">添加联系人</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 添加紧急联系人弹窗 -->
+    <div class="emergency-modal" id="addContactModal" style="display: none;">
+      <div class="emergency-modal__overlay" onclick="hideAddContactModal()"></div>
+      <div class="emergency-modal__content">
+        <div class="emergency-modal__header">
+          <span class="material-icons">person_add</span>
+          <span class="emergency-modal__title">添加紧急联系人</span>
+        </div>
+        <div class="emergency-modal__body" style="flex-direction: column; align-items: stretch;">
+          <div class="form-group">
+            <label class="form-label">姓名</label>
+            <input id="contactName" type="text" class="form-input" placeholder="请输入姓名" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">手机号</label>
+            <input id="contactPhone" type="tel" class="form-input" placeholder="请输入手机号" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">关系</label>
+            <select id="contactRelationship" class="form-input">
+              <option value="son">儿子</option>
+              <option value="daughter">女儿</option>
+              <option value="spouse">配偶</option>
+              <option value="child">子女</option>
+              <option value="grandson">孙子/外孙</option>
+              <option value="granddaughter">孙女/外孙女</option>
+              <option value="friend">朋友</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+          <div class="form-group form-group--checkbox">
+            <input id="contactPrimary" type="checkbox" />
+            <label for="contactPrimary">设为主要联系人</label>
+          </div>
+        </div>
+        <div class="emergency-modal__footer">
+          <button class="btn btn--secondary" onclick="hideAddContactModal()">取消</button>
+          <button class="btn btn--primary" onclick="saveEmergencyContact()">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 家庭成员绑定弹窗 -->
+    <div class="emergency-modal" id="familyModal" style="display: none;">
+      <div class="emergency-modal__overlay" onclick="hideFamilyModal()"></div>
+      <div class="emergency-modal__content">
+        <div class="emergency-modal__header">
+          <span class="material-icons emergency-modal__icon">family_restroom</span>
+          <span class="emergency-modal__title">家庭成员管理</span>
+        </div>
+        <div class="emergency-modal__body" style="flex-direction: column; align-items: stretch;">
+          <div id="familyMembersList" style="margin-bottom: 20px;">
+            <p style="color: var(--text-secondary); font-size: var(--font-base); margin-bottom: 12px;">当前已绑定的家庭成员：</p>
+            <div id="currentFamilyMembers" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;"></div>
+          </div>
+          
+          <div style="border-top: 1px solid var(--border-color); padding-top: 20px;">
+            <p style="color: var(--text-primary); font-size: var(--font-lg); font-weight: 600; margin-bottom: 16px;">添加家庭成员</p>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <label style="display: block; color: var(--text-secondary); font-size: var(--font-base); margin-bottom: 6px;">关系</label>
+                <select id="familyRelation" style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: var(--radius); font-size: var(--font-base); background: var(--secondary-bg); color: var(--text-primary);">
+                  <option value="son">儿子</option>
+                  <option value="daughter">女儿</option>
+                  <option value="spouse">配偶</option>
+                  <option value="child">子女</option>
+                  <option value="grandson">孙子/外孙</option>
+                  <option value="granddaughter">孙女/外孙女</option>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; color: var(--text-secondary); font-size: var(--font-base); margin-bottom: 6px;">称呼（可选）</label>
+                <input id="familyLabel" type="text" placeholder="例如：大儿子、小女儿" style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: var(--radius); font-size: var(--font-base); background: var(--secondary-bg); color: var(--text-primary);" />
+              </div>
+              <div>
+                <label style="display: block; color: var(--text-secondary); font-size: var(--font-base); margin-bottom: 6px;">手机号（可选）</label>
+                <input id="familyPhone" type="tel" placeholder="用于接收通知" style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: var(--radius); font-size: var(--font-base); background: var(--secondary-bg); color: var(--text-primary);" />
+              </div>
+              <button class="emergency-option-btn" onclick="addFamilyMember()" style="margin-top: 8px;">
+                <span class="material-icons">person_add</span>
+                <span>添加家庭成员</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="emergency-modal__close" onclick="hideFamilyModal()">
+          关闭
+        </button>
+      </div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav">
+      <button class="bottom-nav__item bottom-nav__item--active" onclick="navigateTo('home')">
+        <span class="material-icons">home</span>
+        <span class="bottom-nav__label">首页</span>
+      </button>
+      <button class="bottom-nav__item" onclick="navigateTo('records')">
+        <span class="material-icons">folder</span>
+        <span class="bottom-nav__label">健康档案</span>
+      </button>
+      <button class="bottom-nav__item" onclick="navigateTo('messages')">
+        <span class="material-icons">message</span>
+        <span class="bottom-nav__label">消息提醒</span>
+      </button>
+      <button class="bottom-nav__item" onclick="navigateTo('profile')">
+        <span class="material-icons">person</span>
+        <span class="bottom-nav__label">我的</span>
+      </button>
+    </nav>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

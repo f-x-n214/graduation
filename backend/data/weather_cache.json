@@ -1,0 +1,169 @@
+{
+  "timestamp": 1781099235.88891,
+  "data": {
+    "temp": "31",
+    "feelsLike": "28",
+    "weather": "小雨",
+    "windDir": "北风",
+    "windScale": "1",
+    "humidity": "65",
+    "visibility": "13",
+    "uvIndex": "5",
+    "precip": "1",
+    "pressure": "1001",
+    "updateTime": "2026-06-10T21:47:15.888857",
+    "city": "广州"
+  },
+  "101280101": {
+    "timestamp": 1796804329.38189,
+    "data": {
+      "temp": "17",
+      "feelsLike": "14",
+      "weather": "多云",
+      "windDir": "西北风",
+      "windScale": "5",
+      "humidity": "84",
+      "visibility": "30",
+      "uvIndex": "4",
+      "precip": "0.0",
+      "pressure": "1006",
+      "updateTime": "2026-12-09T15:48+08:00",
+      "city": "广州",
+      "locationId": "101280101",
+      "source": "qweather"
+    }
+  },
+  "113.56,23.32": {
+    "timestamp": 1781101622.717885,
+    "data": {
+      "temp": "24",
+      "feelsLike": "26",
+      "weather": "多云",
+      "windDir": "北风",
+      "windScale": "1",
+      "humidity": "82",
+      "visibility": "30",
+      "uvIndex": "4",
+      "precip": "0.0",
+      "pressure": "1003",
+      "updateTime": "2026-06-10T22:15+08:00",
+      "city": "当前位置",
+      "locationId": "113.56,23.32",
+      "source": "qweather"
+    }
+  },
+  "101010100": {
+    "timestamp": 1781100578.839418,
+    "data": {
+      "temp": "17",
+      "feelsLike": "18",
+      "weather": "多云",
+      "windDir": "南风",
+      "windScale": "2",
+      "humidity": "52",
+      "visibility": "7",
+      "uvIndex": "3",
+      "precip": "0",
+      "pressure": "1006",
+      "updateTime": "2026-06-10T22:09:38.839023",
+      "city": "北京",
+      "locationId": "101010100",
+      "source": "simulated"
+    }
+  },
+  "113.26,23.13": {
+    "timestamp": 1781102062.46043,
+    "data": {
+      "temp": "25",
+      "feelsLike": "26",
+      "weather": "多云",
+      "windDir": "东风",
+      "windScale": "3",
+      "humidity": "77",
+      "visibility": "30",
+      "uvIndex": "4",
+      "precip": "0.0",
+      "pressure": "1003",
+      "updateTime": "2026-06-10T22:30+08:00",
+      "city": "当前位置",
+      "locationId": "113.26,23.13",
+      "source": "qweather"
+    }
+  },
+  "101280107": {
+    "timestamp": 1781102230.410903,
+    "data": {
+      "temp": "25",
+      "feelsLike": "26",
+      "weather": "多云",
+      "windDir": "东风",
+      "windScale": "3",
+      "humidity": "77",
+      "visibility": "30",
+      "uvIndex": "4",
+      "precip": "0.0",
+      "pressure": "1003",
+      "updateTime": "2026-06-10T22:32+08:00",
+      "city": "越秀",
+      "locationId": "101280107",
+      "source": "qweather"
+    }
+  },
+  "101280111": {
+    "timestamp": 1796804495.152491,
+    "data": {
+      "temp": "17",
+      "feelsLike": "14",
+      "weather": "多云",
+      "windDir": "北风",
+      "windScale": "5",
+      "humidity": "84",
+      "visibility": "30",
+      "uvIndex": "4",
+      "precip": "0.0",
+      "pressure": "1006",
+      "updateTime": "2026-12-09T15:48+08:00",
+      "city": "黄埔",
+      "locationId": "101280111",
+      "source": "qweather"
+    }
+  },
+  "101300102": {
+    "timestamp": 1781176460.227335,
+    "data": {
+      "temp": "29",
+      "feelsLike": "31",
+      "weather": "多云",
+      "windDir": "东北风",
+      "windScale": "2",
+      "humidity": "63",
+      "visibility": "30",
+      "uvIndex": "4",
+      "precip": "0.0",
+      "pressure": "992",
+      "updateTime": "2026-06-11T19:02+08:00",
+      "city": "当前位置",
+      "locationId": "101300102",
+      "source": "qweather"
+    }
+  },
+  "101281601": {
+    "timestamp": 1781176436.118822,
+    "data": {
+      "temp": "28",
+      "feelsLike": "29",
+      "weather": "阴",
+      "windDir": "东风",
+      "windScale": "3",
+      "humidity": "69",
+      "visibility": "30",
+      "uvIndex": "2",
+      "precip": "0.0",
+      "pressure": "1005",
+      "updateTime": "2026-06-11T19:02+08:00",
+      "city": "当前位置",
+      "locationId": "101281601",
+      "source": "qweather"
+    }
+  }
+}

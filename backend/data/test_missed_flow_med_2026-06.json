@@ -1,0 +1,21 @@
+{
+  "month": "2026-06",
+  "records": [
+    {
+      "id": "med_20260614_211026_c490",
+      "drugName": "降压药",
+      "dose": {
+        "amount": 1,
+        "unit": "次"
+      },
+      "source": "reminder",
+      "adherenceStatus": "missed",
+      "statusLabel": "漏服",
+      "reminderId": "rem_test",
+      "missedSource": "user_confirm",
+      "createdAt": "2026-06-14T21:10:26.283878",
+      "time": "2026-06-14T21:10:26.283881"
+    }
+  ],
+  "statistics": {}
+}

@@ -1,0 +1,105 @@
+{
+  "month": "2026-06",
+  "records": [
+    {
+      "id": "bs_20260603_141112_5412",
+      "value": 9.8,
+      "unit": "mmol/L",
+      "type": "post",
+      "time": "2026-06-03T06:11:12.504Z",
+      "source": "llm",
+      "createdAt": "2026-06-03T14:11:12.820993"
+    },
+    {
+      "id": "bs_20260603_143218_f892",
+      "value": 6.8,
+      "unit": "mmol/L",
+      "type": "post",
+      "time": "2026-06-03T06:32:17.894Z",
+      "source": "llm",
+      "createdAt": "2026-06-03T14:32:18.207451"
+    },
+    {
+      "id": "bs_20260603_143747_249d",
+      "value": 6.4,
+      "unit": "mmol/L",
+      "type": "post",
+      "time": "2026-06-03T06:37:46.736Z",
+      "source": "llm",
+      "createdAt": "2026-06-03T14:37:47.060628"
+    },
+    {
+      "id": "bs_20260603_153613_0743",
+      "value": 8.5,
+      "unit": "mmol/L",
+      "type": "post",
+      "time": "2026-06-03T07:36:13.612Z",
+      "source": "llm",
+      "createdAt": "2026-06-03T15:36:13.937664"
+    },
+    {
+      "id": "bs_20260608_163135_030a",
+      "value": 7.6,
+      "unit": "mmol/L",
+      "type": "fasting",
+      "time": "2026-06-08T08:31:34.721Z",
+      "source": "llm",
+      "createdAt": "2026-06-08T16:31:35.038056"
+    },
+    {
+      "id": "bs_20260609_154502_7ec5",
+      "value": 6.2,
+      "unit": "mmol/L",
+      "type": "fasting",
+      "time": "2026-06-09T07:45:02.584Z",
+      "source": "llm",
+      "createdAt": "2026-06-09T15:45:02.922691"
+    },
+    {
+      "id": "bs_20260609_160241_9f03",
+      "value": 8.9,
+      "unit": "mmol/L",
+      "type": "post",
+      "time": "2026-06-09T08:02:40.893Z",
+      "source": "llm",
+      "createdAt": "2026-06-09T16:02:41.205579"
+    },
+    {
+      "id": "bs_20260610_231105_babc",
+      "value": 6.5,
+      "unit": "mmol/L",
+      "type": "fasting",
+      "time": "2026-06-10T15:11:05.330Z",
+      "source": "llm",
+      "createdAt": "2026-06-10T23:11:05.904715"
+    },
+    {
+      "id": "bs_20260611_183840_ae08",
+      "value": 6.8,
+      "unit": "mmol/L",
+      "type": "",
+      "time": "2026-06-11T10:38:39.986Z",
+      "source": "regex",
+      "createdAt": "2026-06-11T18:38:40.297728"
+    },
+    {
+      "id": "bs_20260614_220906_087e",
+      "value": 6.8,
+      "unit": "mmol/L",
+      "type": "",
+      "time": "2026-06-14T14:09:06.212Z",
+      "source": "regex",
+      "createdAt": "2026-06-14T22:09:06.215584"
+    },
+    {
+      "id": "bs_20260614_224513_34aa",
+      "value": 6.9,
+      "unit": "mmol/L",
+      "type": "",
+      "time": "2026-06-14T14:45:13.659Z",
+      "source": "regex",
+      "createdAt": "2026-06-14T22:45:13.661858"
+    }
+  ],
+  "statistics": {}
+}

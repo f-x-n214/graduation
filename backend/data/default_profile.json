@@ -1,0 +1,29 @@
+{
+  "userId": "default",
+  "name": "小花",
+  "age": 65,
+  "gender": "女",
+  "phone": "",
+  "chronicDiseases": [
+    "高血压",
+    "糖尿病",
+    "心脏病"
+  ],
+  "allergies": [
+    "鸡蛋"
+  ],
+  "currentMedications": [],
+  "habits": {
+    "dietPreference": "",
+    "exerciseHabit": "",
+    "sleepTime": ""
+  },
+  "family": [],
+  "behaviorStage": "新手期",
+  "trustLevel": "低",
+  "createdAt": "2026-04-29T16:09:51.483957",
+  "updatedAt": "2026-06-11T19:32:39.152085",
+  "weight": 70.2,
+  "heightCm": 170,
+  "height": 170
+}

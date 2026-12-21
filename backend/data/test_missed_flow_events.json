@@ -1,0 +1,12 @@
+{
+  "records": [
+    {
+      "id": "evt_20260614_211026_9c56",
+      "type": "reminder_missed",
+      "description": "漏服降压药",
+      "riskLevel": "WARN",
+      "time": "2026-06-14T21:10:26.805672",
+      "createdAt": "2026-06-14T21:10:26.805676"
+    }
+  ]
+}

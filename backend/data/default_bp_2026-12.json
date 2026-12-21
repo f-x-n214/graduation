@@ -1,0 +1,36 @@
+{
+  "month": "2026-12",
+  "records": [
+    {
+      "id": "bp_20261209_155006_4726",
+      "systolic": 138,
+      "diastolic": 98,
+      "unit": "mmHg",
+      "time": "2026-12-09T07:50:06.277Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-12-09T15:50:06.283371"
+    },
+    {
+      "id": "bp_20261209_161046_855d",
+      "systolic": 0,
+      "diastolic": 0,
+      "unit": "mmHg",
+      "time": "2026-12-09T08:10:46.925Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-12-09T16:10:46.957599"
+    },
+    {
+      "id": "bp_20261209_162157_f242",
+      "systolic": 136,
+      "diastolic": 87,
+      "unit": "mmHg",
+      "time": "2026-12-09T08:21:57.361Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-12-09T16:21:57.367700"
+    }
+  ],
+  "statistics": {}
+}

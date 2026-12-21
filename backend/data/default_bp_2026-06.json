@@ -1,0 +1,136 @@
+{
+  "month": "2026-06",
+  "records": [
+    {
+      "id": "bp_20260603_141034_8e72",
+      "systolic": 136,
+      "diastolic": 95,
+      "unit": "mmHg",
+      "time": "2026-06-03T06:10:33.600Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-03T14:10:34.121759"
+    },
+    {
+      "id": "bp_20260603_153551_c89a",
+      "systolic": 132,
+      "diastolic": 87,
+      "unit": "mmHg",
+      "time": "2026-06-03T07:35:51.014Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-03T15:35:51.577372"
+    },
+    {
+      "id": "bp_20260608_163118_f14f",
+      "systolic": 128,
+      "diastolic": 78,
+      "unit": "mmHg",
+      "time": "2026-06-08T08:31:17.913Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-08T16:31:18.475021"
+    },
+    {
+      "id": "bp_20260609_154446_f529",
+      "systolic": 130,
+      "diastolic": 89,
+      "unit": "mmHg",
+      "time": "2026-06-09T07:44:46.207Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-09T15:44:46.530380"
+    },
+    {
+      "id": "bp_20260610_203428_aae8",
+      "systolic": 145,
+      "diastolic": 92,
+      "unit": "mmHg",
+      "time": "2026-06-10T12:34:28.557Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-10T20:34:28.871345"
+    },
+    {
+      "id": "bp_20260610_213352_f3c4",
+      "systolic": 147,
+      "diastolic": 98,
+      "unit": "mmHg",
+      "time": "2026-06-10T13:33:52.116Z",
+      "measurementContext": "",
+      "source": "llm",
+      "createdAt": "2026-06-10T21:33:52.694805"
+    },
+    {
+      "id": "bp_20260610_231049_6c83",
+      "systolic": 144,
+      "diastolic": 92,
+      "unit": "mmHg",
+      "time": "2026-06-10T15:10:49.419Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-10T23:10:49.991546"
+    },
+    {
+      "id": "bp_20260611_161055_3b67",
+      "systolic": 147,
+      "diastolic": 98,
+      "unit": "mmHg",
+      "time": "2026-06-11T08:10:55.609Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-11T16:10:55.940051"
+    },
+    {
+      "id": "bp_20260611_183832_165b",
+      "systolic": 147,
+      "diastolic": 89,
+      "unit": "mmHg",
+      "time": "2026-06-11T10:38:32.253Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-11T18:38:32.570952"
+    },
+    {
+      "id": "bp_20260614_215222_3b8d",
+      "systolic": 142,
+      "diastolic": 98,
+      "unit": "mmHg",
+      "time": "2026-06-14T13:52:22.192Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-14T21:52:22.496200"
+    },
+    {
+      "id": "bp_20260614_222253_61e7",
+      "systolic": 134,
+      "diastolic": 87,
+      "unit": "mmHg",
+      "time": "2026-06-14T14:22:52.988Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-14T22:22:53.293411"
+    },
+    {
+      "id": "bp_20260614_224542_f703",
+      "systolic": 138,
+      "diastolic": 89,
+      "unit": "mmHg",
+      "time": "2026-06-14T14:45:42.034Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-14T22:45:42.341041"
+    },
+    {
+      "id": "bp_20260615_135804_3d95",
+      "systolic": 140,
+      "diastolic": 98,
+      "unit": "mmHg",
+      "time": "2026-06-15T05:58:04.961Z",
+      "measurementContext": "",
+      "source": "regex",
+      "createdAt": "2026-06-15T13:58:04.966412"
+    }
+  ],
+  "statistics": {}
+}

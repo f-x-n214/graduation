@@ -1,0 +1,12 @@
+{
+  "reminders": [
+    {
+      "id": "rem_test_daily",
+      "type": "medication",
+      "drugName": "测试药",
+      "time": "08:00",
+      "frequency": "daily",
+      "enabled": true
+    }
+  ]
+}

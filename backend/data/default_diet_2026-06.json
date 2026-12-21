@@ -1,0 +1,130 @@
+{
+  "month": "2026-06",
+  "records": [
+    {
+      "id": "diet_20260603_140925_cae8",
+      "foods": [
+        "燕麦粥",
+        "鸡蛋",
+        "牛奶"
+      ],
+      "meal": "早餐",
+      "amount": "一碗",
+      "calories": null,
+      "note": "",
+      "time": "2026-06-03T06:09:24.452Z",
+      "source": "regex",
+      "createdAt": "2026-06-03T14:09:25.011669"
+    },
+    {
+      "id": "diet_20260603_153452_de4c",
+      "foods": [
+        "米饭",
+        "青菜",
+        "鱼"
+      ],
+      "meal": "午餐",
+      "amount": "一碗",
+      "calories": null,
+      "note": "",
+      "time": "2026-06-03T07:34:52.684Z",
+      "source": "regex",
+      "createdAt": "2026-06-03T15:34:52.996465"
+    },
+    {
+      "id": "diet_20260610_180000_ab12",
+      "foods": [
+        "馒头",
+        "豆腐",
+        "菠菜"
+      ],
+      "meal": "晚餐",
+      "amount": "一个",
+      "calories": null,
+      "note": "",
+      "time": "2026-06-10T10:30:00.000Z",
+      "source": "regex",
+      "createdAt": "2026-06-10T18:00:00.000000"
+    },
+    {
+      "id": "diet_20260611_201432_fff2",
+      "foods": [
+        "米线"
+      ],
+      "meal": "午餐",
+      "amount": "一碗",
+      "calories": null,
+      "note": "",
+      "time": "2026-06-11T12:14:32.204Z",
+      "source": "regex",
+      "createdAt": "2026-06-11T20:14:32.542003"
+    },
+    {
+      "id": "diet_20260611_201845_2eea",
+      "foods": [
+        "鸡蛋",
+        "豆浆"
+      ],
+      "meal": "早餐",
+      "amount": "两个",
+      "calories": null,
+      "note": "",
+      "time": "2026-06-11T12:18:45.173Z",
+      "source": "regex",
+      "createdAt": "2026-06-11T20:18:45.532078"
+    },
+    {
+      "id": "diet_20260614_214050_d21c",
+      "foods": [
+        "米饭"
+      ],
+      "meal": "",
+      "amount": "一碗",
+      "calories": null,
+      "note": "",
+      "time": "2026-06-14T13:40:50.393Z",
+      "source": "regex",
+      "createdAt": "2026-06-14T21:40:50.703936"
+    },
+    {
+      "id": "diet_20260614_214958_56dd",
+      "foods": [
+        "降压药"
+      ],
+      "meal": "",
+      "amount": "",
+      "calories": null,
+      "note": "",
+      "time": "2026-06-14T13:49:58.449Z",
+      "source": "regex",
+      "createdAt": "2026-06-14T21:49:58.451275"
+    },
+    {
+      "id": "diet_20260614_215039_679f",
+      "foods": [
+        "一粒降压药"
+      ],
+      "meal": "",
+      "amount": "",
+      "calories": null,
+      "note": "",
+      "time": "2026-06-14T13:50:39.542Z",
+      "source": "regex",
+      "createdAt": "2026-06-14T21:50:39.853586"
+    },
+    {
+      "id": "diet_20260614_215419_b3b2",
+      "foods": [
+        "一包感冒药"
+      ],
+      "meal": "",
+      "amount": "",
+      "calories": null,
+      "note": "",
+      "time": "2026-06-14T13:54:19.351Z",
+      "source": "regex",
+      "createdAt": "2026-06-14T21:54:19.353839"
+    }
+  ],
+  "statistics": {}
+}

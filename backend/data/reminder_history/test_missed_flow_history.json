@@ -1,0 +1,22 @@
+{
+  "triggered": [],
+  "confirmed": [
+    {
+      "reminderId": "rem_test",
+      "action": "defer",
+      "confirmedAt": "2026-06-14T21:10:26.241851",
+      "phase": "first",
+      "deferred": true
+    },
+    {
+      "reminderId": "rem_test",
+      "action": "missed",
+      "confirmedAt": "2026-06-14T21:10:26.273177",
+      "phase": "second",
+      "missed": true,
+      "alertCreated": true
+    }
+  ],
+  "reschedules": [],
+  "pending": {}
+}

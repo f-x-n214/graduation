@@ -1,0 +1,36 @@
+{
+  "milestones": [
+    {
+      "badge": "first_step",
+      "createdAt": "2026-04-30T02:28:42.496Z",
+      "date": "2026-04-30",
+      "message": "恭喜您完成第一次健康记录！良好的开始是成功的一半。",
+      "name": "初次记录",
+      "type": "first_record"
+    },
+    {
+      "badge": "med_master",
+      "createdAt": "2026-06-15T06:07:51.954Z",
+      "date": "2026-06-15",
+      "message": "您的用药依从性达到90%以上！这是控制慢病的关键！",
+      "name": "用药依从性达标",
+      "type": "med_adherence_90"
+    },
+    {
+      "type": "first_record",
+      "name": "初次记录",
+      "message": "恭喜您完成第一次健康记录！良好的开始是成功的一半。",
+      "badge": "first_step",
+      "date": "2026-12-09",
+      "createdAt": "2026-12-09T07:50:06.612Z"
+    }
+  ],
+  "importantDecisions": [],
+  "deepMotivation": {
+    "healthGoal": "",
+    "familyResponsibility": ""
+  },
+  "lessons": [],
+  "createdAt": "2026-04-29T17:00:38.898239",
+  "updatedAt": "2026-12-09T15:50:06.619116"
+}

@@ -1,0 +1,22 @@
+{
+  "triggered": [],
+  "confirmed": [
+    {
+      "reminderId": "rem_test_daily",
+      "action": "defer",
+      "confirmedAt": "2026-06-14T21:40:31.707784",
+      "phase": "first",
+      "deferred": true
+    }
+  ],
+  "reschedules": [],
+  "pending": {
+    "rem_test_daily": {
+      "phase": "rescheduled",
+      "drugName": "测试药",
+      "scheduledTime": "08:00",
+      "rescheduleAt": "2026-06-14T21:50:31.716459",
+      "deferredAt": "2026-06-14T21:29:31.745747"
+    }
+  }
+}
