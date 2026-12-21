@@ -27,7 +27,10 @@ DASHSCOPE_MODEL = os.environ.get("DASHSCOPE_MODEL", "qwen-plus")
 
 _default_cors = (
     "http://localhost:63342,http://localhost:8080,"
-    "http://127.0.0.1:63342,http://127.0.0.1:8080,http://localhost:5001"
+    "http://127.0.0.1:63342,http://127.0.0.1:8080,http://localhost:5001,"
+    r"^https?://(?:localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|"
+    r"10\.\d+\.\d+\.\d+|"
+    r"172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)(?::\d+)?$"
 )
 _cors_origins = [
     o.strip()

@@ -12,7 +12,7 @@ import sys
 def main():
     # 设置端口（尝试多个端口以防占用）
     ports_to_try = [8080, 8081, 8082, 8083, 8084, 8085, 8086, 8087]
-    host = "localhost"
+    host = "0.0.0.0"
     selected_port = None
     httpd = None
     
