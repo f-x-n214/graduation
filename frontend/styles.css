@@ -19,16 +19,17 @@
   --radius-lg: 16px;
   --font: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
   
-  /* 字体大小变量 - 适合电脑屏幕（增大80%） */
-  --font-xs: 22px;
-  --font-sm: 26px;
-  --font-base: 30px;
-  --font-md: 34px;
-  --font-lg: 38px;
-  --font-xl: 44px;
-  --font-2xl: 52px;
-  --font-3xl: 60px;
-  --font-4xl: 72px;
+  /* 字体大小变量 - 随屏幕宽度自动缩放（手机 / 平板 / 电脑） */
+  --font-xs: clamp(12px, calc(0.35vw + 9px), 16px);
+  --font-sm: clamp(13px, calc(0.5vw + 9px), 19px);
+  --font-base: clamp(14px, calc(0.75vw + 8px), 24px);
+  --font-md: clamp(15px, calc(0.9vw + 8px), 27px);
+  --font-lg: clamp(16px, calc(1.05vw + 8px), 30px);
+  --font-xl: clamp(18px, calc(1.3vw + 8px), 36px);
+  --font-2xl: clamp(20px, calc(1.6vw + 8px), 42px);
+  --font-3xl: clamp(22px, calc(2vw + 8px), 52px);
+  --font-4xl: clamp(26px, calc(2.4vw + 8px), 62px);
+  --nav-height: 110px;
 }
 
 * {
@@ -4591,4 +4592,673 @@ function sendMessageFromInput() {
 /* 批量模式下隐藏单条操作按钮，避免误触 */
 .reminder-card--selectable .reminder-card__actions {
   display: none;
+}
+
+/* ==================== 全局响应式适配（手机 / 平板 / 电脑） ==================== */
+
+/* 首页专用：抵消后续 .main 的底部内边距，避免聊天输入框与底部导航之间出现空隙 */
+.main--chat {
+  padding: 0;
+  padding-bottom: 0;
+}
+
+/* 首页有底部输入框，紧急求助按钮上移避免遮挡输入框和发送按钮 */
+.main--chat ~ .emergency-btn {
+  bottom: 260px;
+}
+
+/* 平板与较窄的电脑屏幕 */
+@media (max-width: 1024px) {
+  .top-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 16px;
+  }
+
+  .top-bar__actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .top-bar__btn {
+    padding: 6px 12px;
+  }
+
+  .main {
+    padding: 20px 20px 120px;
+  }
+
+  .content {
+    padding: 0 20px;
+  }
+
+  .chart-container {
+    height: 460px;
+  }
+}
+
+/* 手机端 */
+@media (max-width: 768px) {
+  :root {
+    --nav-height: 68px;
+  }
+
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .main {
+    padding: 12px 12px calc(var(--nav-height) + 16px);
+  }
+
+  .main--chat {
+    height: calc(100vh - var(--nav-height));
+    height: calc(100dvh - var(--nav-height));
+    padding: 0;
+    padding-bottom: 0;
+  }
+
+  .content {
+    padding: 12px;
+    max-width: 100%;
+  }
+
+  .content--settings {
+    padding-top: 12px;
+    padding-bottom: 24px;
+  }
+
+  .page-header {
+    padding: 20px 14px;
+  }
+
+  .page-header__title {
+    font-size: var(--font-2xl);
+  }
+
+  .header {
+    padding: 10px 12px;
+  }
+
+  .header__title {
+    font-size: var(--font-lg);
+  }
+
+  .header__back {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px;
+  }
+
+  .header__back .material-icons {
+    font-size: 24px;
+  }
+
+  /* 首页顶部栏：品牌与快捷按钮自动换行，避免竖排挤压 */
+  .top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .top-bar__brand {
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .top-bar__icon {
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .top-bar__title {
+    font-size: var(--font-lg);
+    white-space: nowrap;
+  }
+
+  .top-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .top-bar__btn {
+    padding: 6px 10px;
+    min-height: 38px;
+    gap: 4px;
+    font-size: var(--font-sm);
+    border-radius: 8px;
+  }
+
+  .top-bar__btn .material-icons {
+    font-size: 20px;
+  }
+
+  .tts-toggle {
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  .tts-toggle__icon {
+    font-size: 18px;
+  }
+
+  .tts-toggle__switch {
+    width: 38px;
+    height: 22px;
+  }
+
+  .tts-toggle__switch::after {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tts-toggle--active .tts-toggle__switch::after {
+    left: 18px;
+  }
+
+  /* 天气卡片 */
+  .weather-card {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 10px 12px;
+  }
+
+  .weather-card__icon {
+    font-size: 34px;
+  }
+
+  .weather-card__temp {
+    font-size: var(--font-2xl);
+  }
+
+  .weather-card__desc {
+    font-size: var(--font-sm);
+  }
+
+  .weather-card__extra {
+    margin-left: 0;
+    gap: 12px;
+  }
+
+  .weather-card__item {
+    font-size: var(--font-xs);
+  }
+
+  .weather-card__city {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    font-size: var(--font-xs);
+  }
+
+  .weather-card__hint {
+    display: none;
+  }
+
+  /* 对话区 */
+  .chat-container {
+    padding: 12px;
+  }
+
+  .msg {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .msg__avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 22px;
+  }
+
+  .msg__bubble {
+    max-width: 86%;
+    padding: 12px 14px;
+    font-size: var(--font-base);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .tts-speaker {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+    margin-top: 2px;
+  }
+
+  .chat-input {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .chat-input__field {
+    min-width: 0;
+    padding: 10px 12px;
+    font-size: var(--font-base);
+    border-radius: 12px;
+  }
+
+  .chat-input__btn {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+  }
+
+  .chat-input__btn .material-icons {
+    font-size: 24px;
+  }
+
+  .chat-input__voice-btn {
+    width: 44px;
+    height: 44px;
+    border-width: 2px;
+    border-radius: 12px;
+  }
+
+  .chat-input__voice-btn .material-icons {
+    font-size: 24px;
+  }
+
+  .voice-status {
+    padding: 16px 12px;
+  }
+
+  .tts-control-bar__content {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .tts-control-bar[style*="display: block"] ~ .main {
+    margin-top: 56px;
+  }
+
+  /* 底部导航 */
+  .bottom-nav {
+    height: var(--nav-height);
+    border-top-width: 1px;
+  }
+
+  .bottom-nav__item {
+    padding: 6px 0;
+  }
+
+  .bottom-nav__item .material-icons {
+    font-size: 24px;
+    margin-bottom: 2px;
+  }
+
+  .bottom-nav__label {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* 紧急求助悬浮按钮 */
+  .emergency-btn {
+    right: 12px;
+    bottom: calc(var(--nav-height) + 12px);
+    padding: 10px 16px;
+    gap: 6px;
+    border-radius: 28px;
+  }
+
+  .emergency-btn__icon {
+    font-size: 26px;
+  }
+
+  .emergency-btn__text {
+    font-size: var(--font-base);
+  }
+
+  .main--chat ~ .emergency-btn {
+    bottom: calc(var(--nav-height) + 80px);
+  }
+
+  /* 通用区块 / 设置项 */
+  .section-header {
+    padding: 10px 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .section-header .material-icons {
+    font-size: 22px !important;
+  }
+
+  .section-title {
+    font-size: var(--font-lg);
+  }
+
+  .setting-item {
+    padding: 12px 14px;
+    min-height: 48px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .setting-item__label {
+    font-size: var(--font-base);
+  }
+
+  .setting-item__left,
+  .setting-item__right {
+    gap: 6px;
+  }
+
+  .setting-item__left .material-icons,
+  .setting-item__right .material-icons {
+    font-size: 22px;
+  }
+
+  .font-size-options,
+  .speech-rate-options {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .font-size-btn,
+  .speech-rate-btn {
+    padding: 6px 12px;
+    min-width: 44px;
+    font-size: var(--font-sm);
+  }
+
+  /* 健康档案 */
+  .key-stat-card {
+    padding: 12px 14px;
+    gap: 10px;
+    min-height: 64px;
+    flex-wrap: wrap;
+  }
+
+  .key-stat-card__icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .key-stat-card__icon .material-icons {
+    font-size: 24px;
+  }
+
+  .key-stat-card__value {
+    font-size: var(--font-2xl);
+  }
+
+  .key-stat-card__status {
+    font-size: var(--font-xs);
+    padding: 2px 8px;
+  }
+
+  .records-tabs {
+    padding: 10px 0;
+    gap: 6px;
+  }
+
+  .records-tab {
+    padding: 8px 12px;
+    min-height: 40px;
+    font-size: var(--font-sm);
+  }
+
+  .chart-container {
+    height: 300px;
+    padding: 10px;
+  }
+
+  .chart-range-tab {
+    padding: 6px 14px;
+    min-height: 40px;
+    font-size: var(--font-sm);
+  }
+
+  .record-item,
+  .med-record-item {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .record-item__time {
+    min-width: 0;
+    font-size: var(--font-sm);
+  }
+
+  .record-item__value {
+    font-size: var(--font-lg);
+  }
+
+  /* 提醒卡片 */
+  .reminder-card {
+    padding: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .reminder-card__icon {
+    font-size: 28px;
+  }
+
+  .reminder-card__message {
+    font-size: var(--font-lg);
+  }
+
+  .reminder-card__actions {
+    flex-direction: row;
+    margin-left: auto;
+    gap: 4px;
+  }
+
+  .reminder-card__check .material-icons {
+    font-size: 28px;
+  }
+
+  .reminder-batch-entry__label {
+    font-size: 14px;
+  }
+
+  .reminder-batch-bar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .reminder-batch-bar__btn {
+    padding: 6px 10px;
+    font-size: var(--font-sm);
+  }
+
+  .reminder-guide {
+    padding: 16px 12px;
+  }
+
+  .reminder-guide__btn {
+    padding: 10px 16px;
+    font-size: var(--font-base);
+    min-height: 44px;
+  }
+
+  /* 告警 */
+  .alert-item {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .alert-item__icon {
+    font-size: 26px;
+  }
+
+  .alert-item__close {
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+  }
+
+  .alert-full-card {
+    padding: 12px 14px;
+  }
+
+  .alert-full-card__message,
+  .alert-full-card__footer {
+    padding-left: 0;
+  }
+
+  .alert-full-card__badge {
+    font-size: var(--font-xs);
+    padding: 2px 8px;
+  }
+
+  .alert-full-card__header {
+    flex-wrap: wrap;
+  }
+
+  /* 弹窗 */
+  .emergency-modal__content,
+  #familyModal .emergency-modal__content {
+    width: 92vw;
+    max-width: 92vw;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  .emergency-modal__header {
+    padding: 18px 14px;
+  }
+
+  .emergency-modal__header .emergency-modal__icon {
+    font-size: 40px;
+    margin-bottom: 6px;
+  }
+
+  .emergency-modal__body,
+  #familyModal .emergency-modal__body {
+    padding: 14px 12px;
+    gap: 10px;
+  }
+
+  .emergency-option-btn {
+    padding: 12px;
+    font-size: var(--font-base);
+    gap: 8px;
+  }
+
+  .emergency-option-btn .material-icons {
+    font-size: var(--font-2xl);
+  }
+
+  .emergency-modal__close {
+    padding: 12px;
+    font-size: var(--font-base);
+  }
+
+  #familyModal .emergency-modal__body select,
+  #familyModal .emergency-modal__body input {
+    padding: 10px 12px;
+    font-size: var(--font-base);
+  }
+
+  .weather-modal__content {
+    width: 94vw;
+    max-width: 94vw;
+    max-height: 88vh;
+  }
+
+  .weather-modal__header {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .weather-modal__icon {
+    font-size: 40px;
+  }
+
+  .weather-modal__body {
+    padding: 14px;
+  }
+
+  .weather-modal__temp-large {
+    font-size: 48px;
+  }
+
+  .edit-modal__content {
+    width: 92vw;
+    max-width: 92vw;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 16px 14px;
+  }
+
+  .notification {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    max-width: none;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .notification__title {
+    font-size: 16px;
+  }
+
+  .notification__message {
+    font-size: 14px;
+  }
+
+  /* 表单与按钮 */
+  .form-label {
+    font-size: var(--font-base);
+  }
+
+  .form-input {
+    padding: 10px 12px;
+    font-size: var(--font-base);
+  }
+
+  .btn {
+    padding: 12px;
+    font-size: var(--font-base);
+  }
+
+  .features,
+  .quick-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .settings-footer {
+    padding: 18px 12px;
+  }
+
+  .loading-text {
+    font-size: var(--font-base);
+  }
+
+  .reminder-card__content,
+  .alert-item__content {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* 小屏手机进一步收紧 */
+@media (max-width: 420px) {
+  .top-bar__btn {
+    padding: 5px 8px;
+  }
+
+  .bottom-nav__label {
+    font-size: 11px;
+  }
+
+  .emergency-btn {
+    padding: 8px 12px;
+  }
+
+  .emergency-btn__text {
+    font-size: var(--font-sm);
+  }
 }

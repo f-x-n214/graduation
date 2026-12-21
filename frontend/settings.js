@@ -1,57 +1,10 @@
 // 设置页面逻辑
+import { fontSizeConfigs } from './utils.js';
 
 // 返回按钮
 document.getElementById('backBtn').addEventListener('click', () => {
   window.location.href = 'profile.html';
 });
-
-// 字体大小配置 - 适合银发老人（增大60%）
-const fontSizeConfigs = {
-  small: {
-    xs: '20px',
-    sm: '22px',
-    base: '24px',
-    md: '26px',
-    lg: '28px',
-    xl: '32px',
-    '2xl': '38px',
-    '3xl': '44px',
-    '4xl': '52px'
-  },
-  medium: {
-    xs: '22px',
-    sm: '24px',
-    base: '26px',
-    md: '28px',
-    lg: '30px',
-    xl: '34px',
-    '2xl': '42px',
-    '3xl': '48px',
-    '4xl': '58px'
-  },
-  large: {
-    xs: '24px',
-    sm: '26px',
-    base: '28px',
-    md: '30px',
-    lg: '32px',
-    xl: '36px',
-    '2xl': '44px',
-    '3xl': '52px',
-    '4xl': '64px'
-  },
-  xlarge: {
-    xs: '26px',
-    sm: '28px',
-    base: '30px',
-    md: '32px',
-    lg: '34px',
-    xl: '40px',
-    '2xl': '48px',
-    '3xl': '58px',
-    '4xl': '70px'
-  }
-};
 
 // 字体大小设置
 const fontBtns = document.querySelectorAll('.font-size-btn');
@@ -61,7 +14,7 @@ fontBtns.forEach(btn => {
     btn.classList.add('font-size-btn--active');
     
     const size = btn.getAttribute('data-size');
-    const config = fontSizeConfigs[size];
+    const config = fontSizeConfigs[size] || fontSizeConfigs.medium;
     
     // 更新 CSS 变量
     const root = document.documentElement;
@@ -86,7 +39,7 @@ fontBtns.forEach(btn => {
 
 // 加载保存的字体大小设置
 const savedFontSize = localStorage.getItem('fontSize') || 'medium';
-const savedConfig = fontSizeConfigs[savedFontSize];
+const savedConfig = fontSizeConfigs[savedFontSize] || fontSizeConfigs.medium;
 const root = document.documentElement;
 root.style.setProperty('--font-xs', savedConfig.xs);
 root.style.setProperty('--font-sm', savedConfig.sm);
