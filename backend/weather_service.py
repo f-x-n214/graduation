@@ -22,7 +22,9 @@ FALLBACK_GEO_HOST = "https://geoapi.qweather.com"
 
 
 class WeatherService:
-    def __init__(self, data_dir="data"):
+    def __init__(self, data_dir=None):
+        if data_dir is None:
+            data_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
         self.data_dir = data_dir
         self.cache_file = os.path.join(data_dir, "weather_cache.json")
         self.daily_file = os.path.join(data_dir, "daily_weather.json")
@@ -236,7 +238,32 @@ class WeatherService:
                 "lon": "",
             }
 
-        return self._lookup_geo(loc)
+        try:
+            return self._lookup_geo(loc)
+        except Exception as e:
+            print(f"[天气] 城市解析失败({loc})，使用内置城市表或默认城市: {e}")
+            city_map = {
+                "广州": "101280101", "北京": "101010100", "上海": "101020100",
+                "杭州": "101210101", "福州": "101230101", "昆明": "101290101",
+                "西安": "101110101", "南京": "101190101", "南宁": "101300101",
+                "天津": "101030101",
+            }
+            loc_id = city_map.get(loc)
+            if loc_id:
+                return {
+                    "locationId": loc_id,
+                    "city": loc,
+                    "adm": "",
+                    "lat": "",
+                    "lon": "",
+                }
+            return {
+                "locationId": DEFAULT_LOCATION,
+                "city": self._city_name_from_id(DEFAULT_LOCATION),
+                "adm": "",
+                "lat": "",
+                "lon": "",
+            }
 
     def _city_name_from_id(self, location_id):
         known = {
