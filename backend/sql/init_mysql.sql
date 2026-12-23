@@ -66,9 +66,12 @@ CREATE TABLE IF NOT EXISTS elder_profiles (
 -- ============================================================
 CREATE TABLE IF NOT EXISTS family_bindings (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '绑定ID',
-  child_user_id BIGINT UNSIGNED NOT NULL COMMENT '子女/照护者用户ID',
+  invite_code VARCHAR(16) DEFAULT NULL COMMENT '邀请码（待接受时生成）',
+  child_user_id BIGINT UNSIGNED DEFAULT NULL COMMENT '子女/照护者用户ID（接受邀请后填写）',
   elder_user_id BIGINT UNSIGNED NOT NULL COMMENT '老人用户ID',
-  relation VARCHAR(20) NOT NULL DEFAULT '' COMMENT '关系：父亲/母亲/爷爷/奶奶/其他',
+  relation VARCHAR(20) NOT NULL DEFAULT '' COMMENT '关系：son/daughter/spouse/child等',
+  child_label VARCHAR(50) DEFAULT NULL COMMENT '子女称呼（如：大儿子）',
+  phone VARCHAR(20) DEFAULT NULL COMMENT '子女手机号',
   status ENUM('pending', 'active', 'rejected', 'revoked') NOT NULL DEFAULT 'pending' COMMENT '绑定状态',
   can_view_health TINYINT(1) NOT NULL DEFAULT 1 COMMENT '是否可查看健康数据',
   can_view_medication TINYINT(1) NOT NULL DEFAULT 1 COMMENT '是否可查看用药记录',
@@ -81,6 +84,7 @@ CREATE TABLE IF NOT EXISTS family_bindings (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (id),
+  UNIQUE KEY uk_binding_invite (invite_code),
   UNIQUE KEY uk_binding_child_elder (child_user_id, elder_user_id),
   KEY idx_binding_elder_status (elder_user_id, status),
   KEY idx_binding_child_status (child_user_id, status),

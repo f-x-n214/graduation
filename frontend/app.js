@@ -3917,11 +3917,10 @@ window.loadPermissions = async function(bondId) {
     
     const permissions = result.data;
     const permissionItems = [
-      { key: 'blood_pressure', label: '血压数据', desc: '允许查看血压记录和趋势' },
-      { key: 'blood_sugar', label: '血糖数据', desc: '允许查看血糖记录和趋势' },
-      { key: 'weight', label: '体重数据', desc: '允许查看体重记录和趋势' },
+      { key: 'health', label: '健康数据', desc: '允许查看血压、血糖、体重、运动、饮食记录' },
       { key: 'medication', label: '用药记录', desc: '允许查看用药记录和依从性' },
-      { key: 'emergency', label: '紧急通知', desc: '允许接收紧急求助通知' }
+      { key: 'emergency', label: '紧急通知', desc: '允许接收紧急求助与健康告警' },
+      { key: 'reminders', label: '代管提醒', desc: '允许子女代为管理用药提醒' }
     ];
     
     container.innerHTML = permissionItems.map(item => {
@@ -3948,11 +3947,15 @@ window.loadPermissions = async function(bondId) {
 // 切换权限
 window.togglePermission = async function(checkbox, bondId, permissionType) {
   try {
-    await fetch(`${API_BASE}/family/permissions/${bondId}/${permissionType}`, {
+    const response = await fetch(`${API_BASE}/family/permissions/${bondId}/${permissionType}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ enabled: checkbox.checked })
     });
+    const result = response.ok ? await response.json() : { ok: false };
+    if (!result.ok) {
+      throw new Error(result.error || '更新权限失败');
+    }
   } catch (error) {
     console.error('更新权限失败:', error);
     checkbox.checked = !checkbox.checked; // 恢复状态

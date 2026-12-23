@@ -295,9 +295,15 @@ def get_medication_adherence(user_id):
 
 @app.route("/api/children/<parent_id>/medication-records", methods=["GET"])
 def get_parent_medication_records(parent_id):
-    """子女查看父母的用药记录"""
+    """子女查看父母的用药记录（需已绑定且授权查看用药）"""
+    user = g.current_user
+    if user["role"] != "admin":
+        allowed = family_db.validate_access(user["username"], parent_id, "medication")
+        if not allowed["allowed"]:
+            return jsonify({"ok": False, "error": "未绑定或未授权访问该数据"}), 403
+
     days = request.args.get("days", 7, type=int)
-    
+
     # 查询用药记录
     records = memory_store.query_records(parent_id, "med", days)
     
@@ -314,7 +320,7 @@ def get_parent_medication_records(parent_id):
     return jsonify({
         "ok": True,
         "data": {
-            "parentName": profile.get("name", ""),
+            "parentName": profile.get("name") or family_db.get_user_display_name(parent_id),
             "records": records,
             "confirmations": confirmed[-20:],  # 最近 20 条确认记录
             "adherence": adherence
@@ -324,7 +330,13 @@ def get_parent_medication_records(parent_id):
 
 @app.route("/api/children/<parent_id>/alert-events", methods=["GET"])
 def get_parent_alert_events(parent_id):
-    """子女查看父母的重要提醒事件（漏服通知）"""
+    """子女查看父母的重要提醒事件（漏服通知，需已绑定且授权接收告警）"""
+    user = g.current_user
+    if user["role"] != "admin":
+        allowed = family_db.validate_access(user["username"], parent_id, "alerts")
+        if not allowed["allowed"]:
+            return jsonify({"ok": False, "error": "未绑定或未授权访问该数据"}), 403
+
     events = memory_store.get_events(parent_id)
     # 筛选出漏服相关的事件
     missed_events = [e for e in events.get("records", []) 
@@ -409,64 +421,135 @@ def get_primary_contact(user_id):
 
 # ==================== 家庭成员绑定 API ====================
 
+def _current_username():
+    return (getattr(g, "current_user", None) or {}).get("username", "")
+
+
+def _is_admin():
+    return (getattr(g, "current_user", None) or {}).get("role") == "admin"
+
+
+def _load_owned_bond(bond_id, allow_child=False, write=False):
+    """读取绑定关系并校验当前用户权限；返回 (bond, error_response)。"""
+    result = family_db.get_bond(bond_id)
+    if not result.get("ok"):
+        return None, (jsonify({"ok": False, "error": "绑定关系不存在"}), 404)
+    bond = result["data"]
+    if _is_admin():
+        return bond, None
+    username = _current_username()
+    if write:
+        allowed = username == bond["parent_id"]
+    else:
+        allowed = username == bond["parent_id"] or (allow_child and username == bond["child_id"])
+    if not allowed:
+        return None, (jsonify({"ok": False, "error": "无权操作该绑定关系"}), 403)
+    return bond, None
+
+
+def _resolve_child_query(parent_id, permission_type):
+    """子女端读取老人数据的统一鉴权；返回 (child_id, error_response)。"""
+    user = g.current_user
+    child_id = user["username"]
+    requested = request.args.get("child_id")
+    if requested and requested != child_id and user["role"] != "admin":
+        return None, (jsonify({"ok": False, "error": "无权访问该数据"}), 403)
+    allowed = family_db.validate_access(child_id, parent_id, permission_type)
+    if not allowed.get("allowed"):
+        return None, (jsonify({"ok": False, "error": "未绑定或未授权访问该数据"}), 403)
+    return child_id, None
+
+
 @app.route("/api/family/bond/request", methods=["POST"])
 def create_bond_request():
-    """父母端发起绑定请求，生成邀请码"""
-    data = request.get_json(force=True)
-    parent_id = data.get("parent_id", "default")
-    relationship = data.get("relationship", "child")
-    child_label = data.get("child_label")
-    phone = data.get("phone")
-    
+    """老人端发起绑定请求，生成邀请码"""
+    data = request.get_json(silent=True) or {}
+    user = g.current_user
+    if user["role"] == "child":
+        return jsonify({"ok": False, "error": "只有老人账号可以发起绑定"}), 403
+
+    parent_id = user["username"]
+    requested_parent = data.get("parent_id")
+    if requested_parent and requested_parent != parent_id and user["role"] != "admin":
+        return jsonify({"ok": False, "error": "无权为其他账号发起绑定"}), 403
+
+    relationship = str(data.get("relationship") or "child").strip()
+    if relationship not in {
+        "son", "daughter", "spouse", "child", "grandson", "granddaughter",
+        "mother", "father", "parents", "brother", "sister",
+    }:
+        relationship = "child"
+    child_label = str(data.get("child_label") or "").strip()
+    if len(child_label) > 50:
+        return jsonify({"ok": False, "error": "称呼不能超过 50 个字符"}), 400
+    phone = str(data.get("phone") or "").strip()
+    if phone and (not phone.isdigit() or not (6 <= len(phone) <= 20)):
+        return jsonify({"ok": False, "error": "手机号格式不正确"}), 400
+
     result = family_db.create_bond_request(parent_id, relationship, child_label, phone)
     return jsonify(result)
 
 
 @app.route("/api/family/bond/accept", methods=["POST"])
 def accept_bond_request():
-    """子女端接受绑定请求"""
-    data = request.get_json(force=True)
-    invite_code = data.get("invite_code")
-    child_id = data.get("child_id", "default")
-    
-    result = family_db.accept_bond_request(invite_code, child_id)
+    """子女端接受绑定请求（身份取自 JWT）"""
+    data = request.get_json(silent=True) or {}
+    user = g.current_user
+    if user["role"] != "child":
+        return jsonify({"ok": False, "error": "只有子女账号可以接受绑定邀请"}), 403
+    invite_code = str(data.get("invite_code") or "").strip()
+    if not invite_code:
+        return jsonify({"ok": False, "error": "请输入邀请码"}), 400
+
+    result = family_db.accept_bond_request(invite_code, user["username"])
     return jsonify(result)
 
 
 @app.route("/api/family/bond/reject", methods=["POST"])
 def reject_bond_request():
-    """子女端拒绝绑定请求"""
-    data = request.get_json(force=True)
-    invite_code = data.get("invite_code")
-    
+    """拒绝绑定请求"""
+    data = request.get_json(silent=True) or {}
+    invite_code = str(data.get("invite_code") or "").strip()
+    if not invite_code:
+        return jsonify({"ok": False, "error": "请输入邀请码"}), 400
     result = family_db.reject_bond_request(invite_code)
     return jsonify(result)
 
 
 @app.route("/api/family/bond/revoke/<bond_id>", methods=["POST"])
 def revoke_bond(bond_id):
-    """撤销绑定关系"""
+    """撤销绑定关系（老人本人或被绑定的子女）"""
+    bond, err = _load_owned_bond(bond_id, allow_child=True)
+    if err:
+        return err
     result = family_db.revoke_bond(bond_id)
     return jsonify(result)
 
 
 @app.route("/api/family/bond/delete/<bond_id>", methods=["DELETE"])
 def delete_bond(bond_id):
-    """删除绑定关系"""
+    """删除绑定关系（老人本人或被绑定的子女）"""
+    bond, err = _load_owned_bond(bond_id, allow_child=True)
+    if err:
+        return err
     result = family_db.delete_bond(bond_id)
     return jsonify(result)
 
 
 @app.route("/api/family/bonds/parent/<parent_id>", methods=["GET"])
 def get_parent_bonds(parent_id):
-    """获取父母的所有绑定关系"""
+    """获取老人自己的所有绑定关系"""
+    if parent_id != _current_username() and not _is_admin():
+        return jsonify({"ok": False, "error": "无权查看他人的绑定关系"}), 403
     result = family_db.get_parent_bonds(parent_id)
     return jsonify(result)
 
 
 @app.route("/api/family/bonds/child/<child_id>", methods=["GET"])
 def get_child_bonds(child_id):
-    """获取子女的所有绑定关系"""
+    """获取子女自己的已生效绑定关系"""
+    if child_id != _current_username() and not _is_admin():
+        return jsonify({"ok": False, "error": "无权查看他人的绑定关系"}), 403
     result = family_db.get_child_bonds(child_id)
     return jsonify(result)
 
@@ -474,8 +557,10 @@ def get_child_bonds(child_id):
 @app.route("/api/family/bond/<bond_id>", methods=["GET"])
 def get_bond(bond_id):
     """获取单个绑定关系详情"""
-    result = family_db.get_bond(bond_id)
-    return jsonify(result)
+    bond, err = _load_owned_bond(bond_id, allow_child=True)
+    if err:
+        return err
+    return jsonify({"ok": True, "data": bond})
 
 
 # ==================== 授权管理 API ====================
@@ -483,26 +568,37 @@ def get_bond(bond_id):
 @app.route("/api/family/permissions/<bond_id>", methods=["GET"])
 def get_permissions(bond_id):
     """获取绑定关系的所有权限设置"""
+    bond, err = _load_owned_bond(bond_id, allow_child=True)
+    if err:
+        return err
     result = family_db.get_permissions(bond_id)
     return jsonify(result)
 
 
 @app.route("/api/family/permissions/<bond_id>", methods=["POST"])
 def update_permissions(bond_id):
-    """批量更新权限设置"""
-    data = request.get_json(force=True)
+    """批量更新权限设置（仅老人本人或管理员）"""
+    bond, err = _load_owned_bond(bond_id, write=True)
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
     for permission_type, enabled in data.items():
-        family_db.update_permission(bond_id, permission_type, 1 if enabled else 0)
+        result = family_db.update_permission(bond_id, permission_type, 1 if enabled else 0)
+        if not result.get("ok"):
+            return jsonify(result), 400
     return jsonify({"ok": True})
 
 
 @app.route("/api/family/permissions/<bond_id>/<permission_type>", methods=["PUT"])
 def update_single_permission(bond_id, permission_type):
-    """更新单个权限"""
-    data = request.get_json(force=True)
+    """更新单个权限（仅老人本人或管理员）"""
+    bond, err = _load_owned_bond(bond_id, write=True)
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
     enabled = data.get("enabled", True)
     result = family_db.update_permission(bond_id, permission_type, 1 if enabled else 0)
-    return jsonify(result)
+    return jsonify(result), 200 if result.get("ok") else 400
 
 
 # ==================== 通知订阅 API ====================
@@ -510,14 +606,20 @@ def update_single_permission(bond_id, permission_type):
 @app.route("/api/family/notifications/<bond_id>", methods=["GET"])
 def get_notifications(bond_id):
     """获取绑定关系的所有通知订阅"""
+    bond, err = _load_owned_bond(bond_id, allow_child=True)
+    if err:
+        return err
     result = family_db.get_notifications(bond_id)
     return jsonify(result)
 
 
 @app.route("/api/family/notifications/<bond_id>", methods=["POST"])
 def update_notifications(bond_id):
-    """批量更新通知订阅"""
-    data = request.get_json(force=True)
+    """批量更新通知订阅（仅老人本人或管理员）"""
+    bond, err = _load_owned_bond(bond_id, write=True)
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
     for notification_type, enabled in data.items():
         family_db.update_notification(bond_id, notification_type, 1 if enabled else 0)
     return jsonify({"ok": True})
@@ -525,18 +627,23 @@ def update_notifications(bond_id):
 
 @app.route("/api/family/notifications/<bond_id>/<notification_type>", methods=["PUT"])
 def update_single_notification(bond_id, notification_type):
-    """更新单个通知订阅"""
-    data = request.get_json(force=True)
+    """更新单个通知订阅（仅老人本人或管理员）"""
+    bond, err = _load_owned_bond(bond_id, write=True)
+    if err:
+        return err
+    data = request.get_json(silent=True) or {}
     enabled = data.get("enabled", True)
     result = family_db.update_notification(bond_id, notification_type, 1 if enabled else 0)
-    return jsonify(result)
+    return jsonify(result), 200 if result.get("ok") else 400
 
 
 # ==================== 数据访问验证 API ====================
 
 @app.route("/api/family/validate/<child_id>/<parent_id>/<permission_type>", methods=["GET"])
 def validate_access(child_id, parent_id, permission_type):
-    """验证子女是否有权限访问父母的数据"""
+    """验证当前子女是否有权限访问指定老人的数据"""
+    if child_id != _current_username() and not _is_admin():
+        return jsonify({"ok": False, "error": "无权查询他人授权"}), 403
     result = family_db.validate_access(child_id, parent_id, permission_type)
     return jsonify(result)
 
@@ -545,14 +652,11 @@ def validate_access(child_id, parent_id, permission_type):
 
 @app.route("/api/family/parent/<parent_id>/health-summary", methods=["GET"])
 def get_parent_health_summary(parent_id):
-    """子女查看父母的健康数据摘要（需要验证权限）"""
-    child_id = request.args.get("child_id", "default")
-    
-    # 验证权限
-    result = family_db.validate_access(child_id, parent_id, "blood_pressure")
-    if not result["allowed"]:
-        return jsonify({"ok": False, "error": "无权访问该数据"})
-    
+    """子女查看父母的健康数据摘要（需 active 绑定且授权查看健康数据）"""
+    child_id, err = _resolve_child_query(parent_id, "health")
+    if err:
+        return err
+
     days = request.args.get("days", 7, type=int)
     summary = memory_store.get_health_summary(parent_id, days)
     profile = memory_store.get_profile(parent_id)
@@ -560,7 +664,7 @@ def get_parent_health_summary(parent_id):
     return jsonify({
         "ok": True,
         "data": {
-            "parentName": profile.get("name", "父母"),
+            "parentName": profile.get("name") or family_db.get_user_display_name(parent_id) or "父母",
             "summary": summary
         }
     })
@@ -568,10 +672,7 @@ def get_parent_health_summary(parent_id):
 
 @app.route("/api/family/parent/<parent_id>/records/<record_type>", methods=["GET"])
 def get_parent_records(parent_id, record_type):
-    """子女查看父母的特定类型健康记录"""
-    child_id = request.args.get("child_id", "default")
-    
-    # 根据记录类型验证相应权限
+    """子女查看父母的特定类型健康记录（按记录类型校验授权）"""
     permission_map = {
         "bp": "blood_pressure",
         "bs": "blood_sugar",
@@ -582,12 +683,10 @@ def get_parent_records(parent_id, record_type):
         "diet": "diet",
     }
     permission_type = permission_map.get(record_type, record_type)
+    child_id, err = _resolve_child_query(parent_id, permission_type)
+    if err:
+        return err
 
-    family_db.ensure_child_permissions(parent_id, child_id)
-    result = family_db.validate_access(child_id, parent_id, permission_type)
-    if not result["allowed"]:
-        return jsonify({"ok": False, "error": "无权访问该数据"})
-    
     days = request.args.get("days", 7, type=int)
     records = memory_store.query_records(parent_id, record_type, days)
     
@@ -596,14 +695,11 @@ def get_parent_records(parent_id, record_type):
 
 @app.route("/api/family/parent/<parent_id>/alerts", methods=["GET"])
 def get_parent_alerts(parent_id):
-    """子女查看父母的告警记录（需要验证权限）"""
-    child_id = request.args.get("child_id", "default")
-    
-    # 验证紧急情况权限
-    result = family_db.validate_access(child_id, parent_id, "emergency")
-    if not result["allowed"]:
-        return jsonify({"ok": False, "error": "无权访问该数据"})
-    
+    """子女查看父母的告警记录（需授权接收告警）"""
+    child_id, err = _resolve_child_query(parent_id, "emergency")
+    if err:
+        return err
+
     alerts = memory_store.get_alerts(parent_id)
     
     return jsonify({"ok": True, "data": alerts})

@@ -513,7 +513,7 @@ async function loadBoundParents() {
             <div class="parent-card ${isSelected ? 'parent-card--active' : ''}" onclick="selectParent('${parent.parent_id}', ${JSON.stringify(parent).replace(/"/g, '&quot;')})">
               <div class="parent-card__icon">👴</div>
               <div class="parent-card__info">
-                <div class="parent-card__name">${parent.child_label || relationLabels[parent.relationship] || '父母'}</div>
+                <div class="parent-card__name">${parent.parent_name || parent.child_label || '父母'}</div>
                 <div class="parent-card__status">已绑定</div>
               </div>
               ${isSelected ? '<span class="material-icons" style="color:var(--primary-color);">check_circle</span>' : ''}
@@ -581,7 +581,7 @@ window.submitBind = async function() {
     const res = await fetch(`${API_BASE}/family/bond/accept`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ invite_code: inviteCode, child_id: CURRENT_CHILD_ID })
+      body: JSON.stringify({ invite_code: inviteCode })
     });
     
     const data = await res.json();
