@@ -3,6 +3,13 @@ import { buildMedRecordItemHtml, buildMedRecordLegendHtml } from './medRecordDis
 
 import { API_BASE } from './config.js';
 import { requireAuth, getCurrentUserId } from './auth.js';
+import {
+  fetchBoundElders,
+  setSelectedElder,
+  resolveSelectedElder,
+  elderDisplayName,
+  findElder,
+} from './elderContext.js';
 
 requireAuth();
 const CURRENT_CHILD_ID = getCurrentUserId() || "default_child";
@@ -10,7 +17,7 @@ const CURRENT_CHILD_ID = getCurrentUserId() || "default_child";
 let chartInstance = null;
 let rangeDays = 7;
 let currentTab = 'bp';
-let selectedParentId = null;
+let selectedParentId = '';
 let boundParents = [];
 
 applyFontSize();
@@ -484,74 +491,81 @@ function getAlertTypeLabel(type) {
   return labels[type] || type || '健康告警';
 }
 
-async function loadBoundParents() {
-  try {
-    const res = await fetch(`${API_BASE}/family/bonds/child/${CURRENT_CHILD_ID}`);
-    const data = res.ok ? await res.json() : { ok: false };
-    
-    if (data.ok && data.data) {
-      boundParents = data.data.filter(b => b.status === 'accepted');
-      
-      const parentSelectorSection = document.getElementById('parentSelectorSection');
-      const parentList = document.getElementById('parentList');
-      
-      if (boundParents.length > 0) {
-        parentSelectorSection.style.display = '';
-        
-        const relationLabels = {
-          son: '儿子',
-          daughter: '女儿',
-          spouse: '配偶',
-          child: '子女',
-          grandson: '孙子/外孙',
-          granddaughter: '孙女/外孙女'
-        };
-        
-        parentList.innerHTML = boundParents.map(parent => {
-          const isSelected = parent.parent_id === selectedParentId;
-          return `
-            <div class="parent-card ${isSelected ? 'parent-card--active' : ''}" onclick="selectParent('${parent.parent_id}', ${JSON.stringify(parent).replace(/"/g, '&quot;')})">
-              <div class="parent-card__icon">👴</div>
-              <div class="parent-card__info">
-                <div class="parent-card__name">${parent.parent_name || parent.child_label || '父母'}</div>
-                <div class="parent-card__status">已绑定</div>
-              </div>
-              ${isSelected ? '<span class="material-icons" style="color:var(--primary-color);">check_circle</span>' : ''}
-            </div>
-          `;
-        }).join('');
-        
-        if (!selectedParentId && boundParents.length > 0) {
-          selectParent(boundParents[0].parent_id, boundParents[0]);
-        }
-      } else {
-        parentSelectorSection.style.display = 'none';
-      }
-    }
-  } catch (e) {
-    console.error('加载绑定列表失败:', e);
+function renderParentSelector() {
+  const parentSelectorSection = document.getElementById('parentSelectorSection');
+  const parentList = document.getElementById('parentList');
+
+  if (!boundParents.length) {
+    parentSelectorSection.style.display = 'none';
+    parentList.innerHTML = '';
+    return;
   }
+
+  parentSelectorSection.style.display = '';
+  parentList.innerHTML = boundParents.map(parent => {
+    const isSelected = parent.parent_id === selectedParentId;
+    return `
+      <div class="parent-card ${isSelected ? 'parent-card--active' : ''}" onclick="selectParent('${parent.parent_id}')">
+        <div class="parent-card__icon">👴</div>
+        <div class="parent-card__info">
+          <div class="parent-card__name">${elderDisplayName(parent)}</div>
+          <div class="parent-card__status">${isSelected ? '当前查看' : '点击切换'}</div>
+        </div>
+        ${isSelected ? '<span class="material-icons" style="color:var(--primary-color);">check_circle</span>' : ''}
+      </div>
+    `;
+  }).join('');
 }
 
-function selectParent(parentId, parent) {
-  selectedParentId = parentId;
-  loadBoundParents();
+function updateCurrentElderSubtitle() {
+  const subtitle = document.getElementById('currentElderSubtitle');
+  if (!subtitle) return;
+  if (!selectedParentId) {
+    subtitle.textContent = '当前查看：--';
+    return;
+  }
+  const elder = findElder(boundParents, selectedParentId);
+  subtitle.textContent = `当前查看：${elderDisplayName(elder) || selectedParentId}（共 ${boundParents.length} 位老人）`;
+}
+
+function refreshCurrentParentData() {
   loadKeyStats();
   loadDetailData(currentTab);
   generateAdvice();
   loadAlerts();
 }
 
+async function loadBoundParents(preferredParentId) {
+  boundParents = await fetchBoundElders();
+  const urlParentId = new URLSearchParams(window.location.search).get('parent_id');
+  const target = resolveSelectedElder(boundParents, preferredParentId || urlParentId);
+  selectedParentId = target || '';
+  setSelectedElder(selectedParentId);
+  renderParentSelector();
+  updateCurrentElderSubtitle();
+  return selectedParentId;
+}
+
+window.selectParent = function(parentId) {
+  if (!parentId || parentId === selectedParentId) return;
+  if (!findElder(boundParents, parentId)) return;
+  selectedParentId = parentId;
+  setSelectedElder(parentId);
+  renderParentSelector();
+  updateCurrentElderSubtitle();
+  refreshCurrentParentData();
+};
+
 function showNoParentSelected() {
   document.getElementById('latestBp').textContent = '--/--';
-  document.getElementById('bpStatus').textContent = '请先选择父母';
+  document.getElementById('bpStatus').textContent = '请先绑定父母';
   document.getElementById('latestBs').textContent = '--';
-  document.getElementById('bsStatus').textContent = '请先选择父母';
+  document.getElementById('bsStatus').textContent = '请先绑定父母';
   document.getElementById('latestWeight').textContent = '--';
-  document.getElementById('weightStatus').textContent = '请先选择父母';
-  document.getElementById('recordsList').innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:var(--font-lg);">请先选择父母</div>';
-  document.getElementById('alertsList').innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:var(--font-lg);">请先选择父母</div>';
-  document.getElementById('adviceList').innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:var(--font-lg);">请先选择父母</div>';
+  document.getElementById('weightStatus').textContent = '请先绑定父母';
+  document.getElementById('recordsList').innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:var(--font-lg);">请先点击右上角「绑定父母」</div>';
+  document.getElementById('alertsList').innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:var(--font-lg);">请先点击右上角「绑定父母」</div>';
+  document.getElementById('adviceList').innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:var(--font-lg);">请先点击右上角「绑定父母」</div>';
 }
 
 window.showBindModal = function() {
@@ -590,7 +604,11 @@ window.submitBind = async function() {
       alert('绑定成功！');
       hideBindModal();
       inviteCodeInput.value = '';
-      await loadBoundParents();
+      const previous = selectedParentId;
+      const selected = await loadBoundParents(data.parent_id);
+      if (selected && selected !== previous) {
+        refreshCurrentParentData();
+      }
     } else {
       alert('绑定失败：' + (data.error || '无效的邀请码'));
     }
@@ -601,7 +619,12 @@ window.submitBind = async function() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await loadBoundParents();
+  const selected = await loadBoundParents();
+  if (selected) {
+    refreshCurrentParentData();
+  } else {
+    showNoParentSelected();
+  }
   
   document.querySelectorAll('.records-tab').forEach(tab => {
     tab.addEventListener('click', () => {

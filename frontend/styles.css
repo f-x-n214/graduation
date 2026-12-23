@@ -2982,6 +2982,49 @@ html, body {
   font-size: 32px;
 }
 
+/* ========== 多老人切换（药丸式切换条） ========== */
+.elder-switcher {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.elder-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 20px;
+  border: 2px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--secondary-bg);
+  color: var(--text-primary);
+  font-size: var(--font-base);
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.elder-chip:hover {
+  border-color: var(--primary-color);
+}
+
+.elder-chip--active {
+  border-color: var(--primary-color);
+  background: rgba(92, 107, 192, 0.12);
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+.elder-chip__icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
 .advice-item-child__content {
   flex: 1;
 }

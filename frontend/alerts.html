@@ -19,6 +19,15 @@
         <div class="page-header__subtitle" id="alertsCount">共 0 条</div>
       </section>
 
+      <!-- 多老人切换 -->
+      <section class="records-section" id="elderSwitcherSection" style="display:none;">
+        <div class="section-header">
+          <span class="material-icons">people</span>
+          <span class="section-title">切换查看的老人</span>
+        </div>
+        <div class="elder-switcher" id="elderSwitcher"></div>
+      </section>
+
       <!-- 筛选标签 -->
       <div class="alerts-filter-tabs">
         <button class="alerts-filter-tab alerts-filter-tab--active" data-filter="all">全部</button>
@@ -35,18 +44,69 @@
 
     <script type="module">
       import { API_BASE } from './config.js';
-      import { requireAuth, getCurrentUserId } from './auth.js';
+      import { requireAuth } from './auth.js';
+      import {
+        fetchBoundElders,
+        resolveSelectedElder,
+        setSelectedElder,
+        elderDisplayName,
+        findElder,
+      } from './elderContext.js';
+
       requireAuth();
-      const CURRENT_CHILD_ID = getCurrentUserId() || 'default_child';
-      
-      // 从URL参数获取parent_id
-      function getParentId() {
-        const params = new URLSearchParams(window.location.search);
-        return params.get('parent_id') || 'default';
+
+      let boundElders = [];
+      let currentParentId = '';
+      let currentFilter = 'all';
+
+      function renderElderSwitcher() {
+        const section = document.getElementById('elderSwitcherSection');
+        const container = document.getElementById('elderSwitcher');
+        if (!boundElders.length) {
+          section.style.display = 'none';
+          container.innerHTML = '';
+          return;
+        }
+        section.style.display = '';
+        container.innerHTML = boundElders.map(elder => {
+          const active = elder.parent_id === currentParentId;
+          return `
+            <button type="button" class="elder-chip ${active ? 'elder-chip--active' : ''}" onclick="switchAlertElder('${elder.parent_id}')">
+              <span class="elder-chip__icon">👴</span>
+              <span>${elderDisplayName(elder)}</span>
+            </button>
+          `;
+        }).join('');
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
-        loadAlerts();
+      window.switchAlertElder = function(parentId) {
+        if (!parentId || parentId === currentParentId) return;
+        if (!findElder(boundElders, parentId)) return;
+        currentParentId = parentId;
+        setSelectedElder(parentId);
+        const url = new URL(window.location.href);
+        url.searchParams.set('parent_id', parentId);
+        window.history.replaceState({}, '', url);
+        renderElderSwitcher();
+        loadAlerts(currentFilter);
+      };
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        boundElders = await fetchBoundElders();
+        const urlParentId = new URLSearchParams(window.location.search).get('parent_id');
+        currentParentId = resolveSelectedElder(boundElders, urlParentId);
+        setSelectedElder(currentParentId);
+        renderElderSwitcher();
+
+        if (currentParentId) {
+          loadAlerts();
+        } else if (!urlParentId) {
+          document.getElementById('alertsCount').textContent = '';
+          document.getElementById('alertsList').innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:var(--font-xl);">请先绑定老人</div>';
+        } else {
+          // URL 指定了老人但尚未绑定/已撤销，仍交给后端鉴权并展示无权限提示
+          loadAlerts();
+        }
 
         document.querySelectorAll('.alerts-filter-tab').forEach(btn => {
           btn.addEventListener('click', function() {
@@ -57,33 +117,45 @@
         });
       });
 
-      async function loadAlerts(filter = 'all') {
+      async function loadAlerts(filter = currentFilter) {
+        currentFilter = filter || 'all';
         const alertsList = document.getElementById('alertsList');
         const alertsCount = document.getElementById('alertsCount');
-        
+
         try {
-          const parentId = getParentId();
-          const res = await fetch(`${API_BASE}/family/parent/${parentId}/alerts?child_id=${CURRENT_CHILD_ID}`);
-          const data = res.ok ? await res.json() : { ok: false };
+          const parentId = currentParentId || new URLSearchParams(window.location.search).get('parent_id') || '';
+          if (!parentId) {
+            alertsList.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:var(--font-xl);">请先绑定老人</div>';
+            alertsCount.textContent = '';
+            return;
+          }
+          const res = await fetch(`${API_BASE}/family/parent/${parentId}/alerts`);
+          if (!res.ok) {
+            const message = res.status === 403 ? '未绑定或未授权查看该老人的告警数据' : '加载告警失败，请稍后重试';
+            alertsList.innerHTML = `<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:var(--font-xl);">${message}</div>`;
+            alertsCount.textContent = '共 0 条';
+            return;
+          }
+          const data = await res.json();
 
           if (!data.ok || !data.data || data.data.length === 0) {
             alertsList.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:var(--font-xl);">✅ 暂无告警记录</div>';
-            alertsCount.textContent = '共 0 条';
+            alertsCount.textContent = withElderName('共 0 条');
             return;
           }
 
           let filteredAlerts = data.data;
-          if (filter !== 'all') {
+          if (currentFilter !== 'all') {
             filteredAlerts = data.data.filter(alert => {
-              if (filter === 'urgent') return alert.severity === 'URGENT' || alert.severity === 'BLOCK';
-              if (filter === 'warn') return alert.severity === 'WARN';
-              if (filter === 'info') return alert.severity === 'INFO';
+              if (currentFilter === 'urgent') return alert.severity === 'URGENT' || alert.severity === 'BLOCK';
+              if (currentFilter === 'warn') return alert.severity === 'WARN';
+              if (currentFilter === 'info') return alert.severity === 'INFO';
               return true;
             });
           }
 
           const sortedAlerts = [...filteredAlerts].sort((a, b) => (b.time || 0) - (a.time || 0));
-          alertsCount.textContent = `共 ${sortedAlerts.length} 条`;
+          alertsCount.textContent = withElderName(`共 ${sortedAlerts.length} 条`);
 
           let html = '';
           sortedAlerts.forEach(alert => {
@@ -114,6 +186,12 @@
           alertsList.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted);font-size:var(--font-xl);">加载告警失败，请稍后重试</div>';
           alertsCount.textContent = '共 0 条';
         }
+      }
+
+      function withElderName(countText) {
+        const elder = findElder(boundElders, currentParentId);
+        const name = elderDisplayName(elder);
+        return name ? `${name} · ${countText}` : countText;
       }
 
       function formatTime(timestamp) {

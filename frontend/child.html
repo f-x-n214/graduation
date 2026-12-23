@@ -31,6 +31,16 @@
       <!-- 页面标题 -->
       <section class="page-header">
         <div class="page-header__title">父母健康报告</div>
+        <div class="page-header__subtitle" id="currentElderSubtitle">当前查看：--</div>
+      </section>
+
+      <!-- 已绑定父母选择器（多老人切换） -->
+      <section class="records-section" id="parentSelectorSection" style="display:none;">
+        <div class="section-header">
+          <span class="material-icons">people</span>
+          <span class="section-title">切换查看的老人</span>
+        </div>
+        <div class="parent-list" id="parentList"></div>
       </section>
 
       <!-- 告警横幅 -->
@@ -147,15 +157,6 @@
           <span class="section-title">健康建议</span>
         </div>
         <div class="advice-list" id="adviceList"></div>
-      </section>
-
-      <!-- 已绑定父母选择器 -->
-      <section class="records-section" id="parentSelectorSection" style="display:none;">
-        <div class="section-header">
-          <span class="material-icons">people</span>
-          <span class="section-title">已绑定的父母</span>
-        </div>
-        <div class="parent-list" id="parentList"></div>
       </section>
 
     </main>

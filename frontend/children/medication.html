@@ -316,6 +316,10 @@
       返回
     </button>
 
+    <div class="children-container" style="padding-bottom: 0;">
+      <div class="elder-switcher" id="medElderList" style="display:none;"></div>
+    </div>
+
     <div class="children-container" id="app">
       <div class="loading">
         <span class="material-icons">sync</span>
@@ -326,11 +330,48 @@
     <script type="module">
       import { API_BASE } from '../config.js';
       import { requireAuth } from '../auth.js';
+      import {
+        fetchBoundElders,
+        resolveSelectedElder,
+        setSelectedElder,
+        elderDisplayName,
+        findElder,
+      } from '../elderContext.js';
       requireAuth();
       
-      // 从 URL 参数获取父母 ID
       const urlParams = new URLSearchParams(window.location.search);
-      const parentId = urlParams.get('parentId') || 'default';
+      let boundElders = [];
+      let parentId = '';
+
+      function renderSwitcher() {
+        const container = document.getElementById('medElderList');
+        if (!boundElders.length) {
+          container.style.display = 'none';
+          container.innerHTML = '';
+          return;
+        }
+        container.style.display = 'flex';
+        container.innerHTML = boundElders.map(elder => {
+          const active = elder.parent_id === parentId;
+          return `
+            <button type="button" class="elder-chip ${active ? 'elder-chip--active' : ''}" onclick="switchMedElder('${elder.parent_id}')">
+              <span class="elder-chip__icon">👴</span>
+              <span>${elderDisplayName(elder)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      window.switchMedElder = async function(id) {
+        if (!id || id === parentId || !findElder(boundElders, id)) return;
+        parentId = id;
+        setSelectedElder(id);
+        const url = new URL(window.location.href);
+        url.searchParams.set('parentId', id);
+        window.history.replaceState({}, '', url);
+        renderSwitcher();
+        await refreshPage();
+      };
       
       async function loadParentMedicationRecords() {
         try {
@@ -548,19 +589,45 @@
         app.innerHTML = html;
       }
       
-      // 初始化加载
-      (async function init() {
+      async function refreshPage() {
+        const app = document.getElementById('app');
+        app.innerHTML = `
+          <div class="loading">
+            <span class="material-icons">sync</span>
+            <p>加载中...</p>
+          </div>
+        `;
         const data = await loadParentMedicationRecords();
         if (data) {
           renderApp(data);
         } else {
-          document.getElementById('app').innerHTML = `
+          app.innerHTML = `
             <div class="empty-state">
               <span class="material-icons">error_outline</span>
               <p>加载失败，请刷新重试</p>
             </div>
           `;
         }
+      }
+
+      // 初始化加载：优先 URL 指定老人，其次恢复上次选择
+      (async function init() {
+        boundElders = await fetchBoundElders();
+        const resolved = resolveSelectedElder(boundElders, urlParams.get('parentId'));
+        parentId = resolved || urlParams.get('parentId') || '';
+        if (resolved) setSelectedElder(resolved);
+        renderSwitcher();
+
+        if (!parentId) {
+          document.getElementById('app').innerHTML = `
+            <div class="empty-state">
+              <span class="material-icons">people_outline</span>
+              <p>请先绑定老人</p>
+            </div>
+          `;
+          return;
+        }
+        await refreshPage();
       })();
     </script>
   </body>

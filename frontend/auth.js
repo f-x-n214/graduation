@@ -32,6 +32,10 @@ export function saveAuth(token, user) {
 }
 
 export function clearAuth() {
+  const user = getCurrentUser();
+  if (user && user.username) {
+    localStorage.removeItem(`silver_health_selected_elder_${user.username}`);
+  }
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
 }
