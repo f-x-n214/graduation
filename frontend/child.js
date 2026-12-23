@@ -2,7 +2,10 @@ import { applyFontSize } from './utils.js';
 import { buildMedRecordItemHtml, buildMedRecordLegendHtml } from './medRecordDisplay.js';
 
 import { API_BASE } from './config.js';
-const CURRENT_CHILD_ID = "default_child";
+import { requireAuth, getCurrentUserId } from './auth.js';
+
+requireAuth();
+const CURRENT_CHILD_ID = getCurrentUserId() || "default_child";
 
 let chartInstance = null;
 let rangeDays = 7;

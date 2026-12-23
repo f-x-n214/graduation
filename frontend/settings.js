@@ -1,5 +1,8 @@
 // 设置页面逻辑
 import { fontSizeConfigs } from './utils.js';
+import { requireAuth } from './auth.js';
+
+requireAuth();
 
 // 返回按钮
 document.getElementById('backBtn').addEventListener('click', () => {

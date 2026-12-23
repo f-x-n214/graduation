@@ -1,9 +1,26 @@
 // 我的页面逻辑
 
 import { applyFontSize } from './utils.js';
+import { requireAuth, getCurrentUser, logout } from './auth.js';
 
 // 应用字体大小设置
+requireAuth();
 applyFontSize();
+
+// 当前账号与退出登录
+function initAccountSection() {
+  const user = getCurrentUser();
+  const label = document.getElementById('currentAccountLabel');
+  if (label && user) {
+    label.textContent = user.name ? `${user.name}（${user.username}）` : user.username;
+  }
+}
+
+document.getElementById('logoutItem').addEventListener('click', () => {
+  if (confirm('确定要退出登录吗？')) {
+    logout();
+  }
+});
 
 // 导航函数
 window.navigateTo = function(page) {
@@ -139,5 +156,6 @@ function makePhoneCall(phone, name) {
 
 // 页面加载完成后执行
 document.addEventListener('DOMContentLoaded', () => {
+  initAccountSection();
   loadEmergencyContact();
 });

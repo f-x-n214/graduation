@@ -1,8 +1,10 @@
 import { MemoryService } from './intent/memoryService.js';
 import { alertService } from './intent/alertService.js';
 import { applyFontSize } from './utils.js';
+import { requireAuth, getCurrentUserId } from './auth.js';
 
-const CURRENT_USER_ID = "default";
+requireAuth();
+const CURRENT_USER_ID = getCurrentUserId() || "default";
 const memoryService = new MemoryService(CURRENT_USER_ID);
 
 // 批量删除状态：null 表示普通模式，'active' 表示批量删除开启中的提醒，'closed' 表示批量删除已关闭的提醒

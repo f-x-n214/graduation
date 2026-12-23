@@ -1,9 +1,10 @@
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, g
 from flask_cors import CORS
 from memory_service import MemoryStore
 from reminder_engine import ReminderEngine
 from family_service import FamilyDB
 from weather_service import weather_service
+import auth_service
 import os
 import requests
 
@@ -53,6 +54,60 @@ family_db = FamilyDB()
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 os.makedirs(DATA_DIR, exist_ok=True)
+
+
+# ==================== 认证（注册 / 登录 / JWT） ====================
+
+PUBLIC_API_ENDPOINTS = {"auth_register", "auth_login", "health_check", "llm_config"}
+
+
+@app.before_request
+def auth_guard():
+    """除公开接口外，/api/* 均需携带有效的 Bearer JWT。"""
+    if request.method == "OPTIONS" or not request.path.startswith("/api/"):
+        return None
+    if request.endpoint in PUBLIC_API_ENDPOINTS:
+        return None
+
+    token = auth_service.parse_auth_header(request.headers.get("Authorization"))
+    try:
+        user = auth_service.authenticate_token(token)
+    except auth_service.AuthError as exc:
+        return jsonify({"ok": False, "error": exc.message}), exc.status
+
+    g.current_user = user
+    view_args = request.view_args or {}
+    target_user = view_args.get("user_id")
+    if target_user and user["role"] != "admin" and target_user != user["username"]:
+        return jsonify({"ok": False, "error": "无权访问其他用户的数据"}), 403
+    return None
+
+
+@app.route("/api/auth/register", methods=["POST"])
+def auth_register():
+    payload = request.get_json(silent=True) or {}
+    try:
+        user = auth_service.register_user(payload)
+    except auth_service.AuthError as exc:
+        return jsonify({"ok": False, "error": exc.message}), exc.status
+    token = auth_service.create_access_token(user)
+    return jsonify({"ok": True, "data": {"token": token, "user": user}})
+
+
+@app.route("/api/auth/login", methods=["POST"])
+def auth_login():
+    payload = request.get_json(silent=True) or {}
+    try:
+        user = auth_service.login_user(payload)
+    except auth_service.AuthError as exc:
+        return jsonify({"ok": False, "error": exc.message}), exc.status
+    token = auth_service.create_access_token(user)
+    return jsonify({"ok": True, "data": {"token": token, "user": user}})
+
+
+@app.route("/api/auth/me", methods=["GET"])
+def auth_me():
+    return jsonify({"ok": True, "data": g.current_user})
 
 
 @app.route("/api/memory/profile/<user_id>", methods=["GET"])

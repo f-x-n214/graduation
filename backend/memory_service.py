@@ -7,6 +7,12 @@ from pathlib import Path
 import chromadb
 from chromadb.config import Settings
 
+try:
+    import data_access as da
+except Exception as _da_err:  # MySQL 不可用时保留原有 JSON 能力
+    da = None
+    print(f"[MemoryStore] MySQL 数据访问层不可用，将使用 JSON 存储: {_da_err}")
+
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 CHROMA_DIR = os.path.join(os.path.dirname(__file__), "chroma_data")
@@ -157,6 +163,25 @@ class MemoryStore:
     # ==================== Records (med/bp/bs/wt/exercise/diet) ====================
 
     def save_record(self, user_id, record_type, data):
+        if da is not None:
+            try:
+                if record_type == "med":
+                    record = da.save_medication_record(user_id, data)
+                elif record_type in ("bp", "bs", "weight", "wt", "temp"):
+                    record = da.save_health_record(user_id, record_type, data)
+                else:
+                    record = None
+                if record is not None:
+                    self._add_to_chroma(
+                        user_id,
+                        record["id"],
+                        json.dumps(record, ensure_ascii=False),
+                        {"type": record_type, "month": data.get("_month", _current_month())},
+                    )
+                    return record
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 保存记录失败，降级 JSON: {e}")
+
         month = data.get("_month", _current_month())
         path = _file_path(user_id, f"{record_type}_{month}")
         container = _read_json(path) or {"month": month, "records": [], "statistics": {}}
@@ -179,6 +204,15 @@ class MemoryStore:
         return record
 
     def query_records(self, user_id, record_type, days=7):
+        if da is not None:
+            try:
+                if record_type == "med":
+                    return da.query_medication_records(user_id, days)
+                if record_type in ("bp", "bs", "weight", "wt", "temp"):
+                    return da.query_health_records(user_id, record_type, days)
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 查询记录失败，降级 JSON: {e}")
+
         # 体重记录类型别名（支持 wt 和 weight 两种）
         type_mapping = {"weight": ["weight", "wt"], "wt": ["weight", "wt"]}
         search_types = type_mapping.get(record_type, [record_type])
@@ -209,6 +243,21 @@ class MemoryStore:
         return all_records
 
     def delete_record(self, user_id, record_type, record_id):
+        if da is not None:
+            try:
+                if record_type == "med":
+                    result = da.delete_medication_record(user_id, record_id)
+                    if result.get("deleted"):
+                        self._delete_from_chroma(user_id, record_id)
+                        return result
+                elif record_type in ("bp", "bs", "weight", "wt", "temp"):
+                    result = da.delete_health_record(user_id, record_type, record_id)
+                    if result.get("deleted"):
+                        self._delete_from_chroma(user_id, record_id)
+                        return result
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 删除记录失败，降级 JSON: {e}")
+
         months = self._months_in_range(365)
         for month in months:
             path = _file_path(user_id, f"{record_type}_{month}")
@@ -233,6 +282,11 @@ class MemoryStore:
     # ==================== Reminders ====================
 
     def get_reminders(self, user_id):
+        if da is not None:
+            try:
+                return da.get_reminders(user_id)
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 读取提醒失败，降级 JSON: {e}")
         path = _file_path(user_id, "reminders")
         data = _read_json(path)
         if data is None:
@@ -241,11 +295,21 @@ class MemoryStore:
         return data
 
     def save_reminders(self, user_id, data):
+        if da is not None:
+            try:
+                return da.save_reminders(user_id, data)
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 保存提醒失败，降级 JSON: {e}")
         path = _file_path(user_id, "reminders")
         _write_json(path, data)
         return data
 
     def add_reminder(self, user_id, reminder):
+        if da is not None:
+            try:
+                return da.add_reminder(user_id, reminder)
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 新增提醒失败，降级 JSON: {e}")
         data = self.get_reminders(user_id)
         new_reminder = {
             "id": _gen_id("remind"),
@@ -262,12 +326,22 @@ class MemoryStore:
         return new_reminder
 
     def remove_reminder(self, user_id, reminder_id):
+        if da is not None:
+            try:
+                return da.remove_reminder(user_id, reminder_id)
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 删除提醒失败，降级 JSON: {e}")
         data = self.get_reminders(user_id)
         data["reminders"] = [r for r in data["reminders"] if r.get("id") != reminder_id]
         _write_json(_file_path(user_id, "reminders"), data)
         return data
 
     def toggle_reminder(self, user_id, reminder_id, enabled=True):
+        if da is not None:
+            try:
+                return da.toggle_reminder(user_id, reminder_id, enabled)
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 更新提醒状态失败，降级 JSON: {e}")
         data = self.get_reminders(user_id)
         for r in data["reminders"]:
             if r.get("id") == reminder_id:
@@ -399,6 +473,11 @@ class MemoryStore:
     # ==================== Clear ====================
 
     def clear_all_data(self, user_id):
+        if da is not None:
+            try:
+                da.clear_user_data(user_id)
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 清理数据失败: {e}")
         prefix = f"{user_id}_"
         for f in os.listdir(DATA_DIR):
             if f.startswith(prefix) and f.endswith(".json"):
@@ -431,11 +510,21 @@ class MemoryStore:
     # ==================== Alerts ====================
 
     def get_alerts(self, user_id):
+        if da is not None:
+            try:
+                return da.get_alerts(user_id)
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 读取告警失败，降级 JSON: {e}")
         path = _file_path(user_id, "alerts")
         data = _read_json(path)
         return data if data else []
 
     def save_alert(self, user_id, alert):
+        if da is not None:
+            try:
+                return da.save_alert(user_id, alert)
+            except Exception as e:
+                print(f"[MemoryStore] MySQL 保存告警失败，降级 JSON: {e}")
         alerts = self.get_alerts(user_id)
         alerts.append(alert)
         if len(alerts) > 200:

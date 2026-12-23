@@ -1,8 +1,10 @@
 import { MemoryService } from './intent/memoryService.js';
 import { applyFontSize } from './utils.js';
 import { buildMedRecordItemHtml, buildMedRecordLegendHtml } from './medRecordDisplay.js';
+import { requireAuth, getCurrentUserId } from './auth.js';
 
-const CURRENT_USER_ID = "default";
+requireAuth();
+const CURRENT_USER_ID = getCurrentUserId() || "default";
 const memoryService = new MemoryService(CURRENT_USER_ID);
 
 let chartInstance = null;

@@ -35,7 +35,9 @@
 
     <script type="module">
       import { API_BASE } from './config.js';
-      const CURRENT_CHILD_ID = 'default_child';
+      import { requireAuth, getCurrentUserId } from './auth.js';
+      requireAuth();
+      const CURRENT_CHILD_ID = getCurrentUserId() || 'default_child';
       
       // 从URL参数获取parent_id
       function getParentId() {

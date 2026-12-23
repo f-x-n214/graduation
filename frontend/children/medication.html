@@ -325,6 +325,8 @@
 
     <script type="module">
       import { API_BASE } from '../config.js';
+      import { requireAuth } from '../auth.js';
+      requireAuth();
       
       // 从 URL 参数获取父母 ID
       const urlParams = new URLSearchParams(window.location.search);

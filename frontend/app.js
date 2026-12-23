@@ -36,6 +36,7 @@ import { voiceService } from "./intent/voiceService.js";
 import { ttsService } from "./intent/ttsService.js";
 import { applyFontSize } from "./utils.js";
 import { API_BASE } from "./config.js";
+import { requireAuth, getCurrentUserId } from "./auth.js";
 
 // ==================== 会话记忆（短期） ====================
 const MEMORY = {
@@ -64,7 +65,8 @@ function persistChatHistory() {
 // ==================== 长期记忆服务 ====================
 let memoryService = null;
 let reminderService = null;
-const CURRENT_USER_ID = "default";
+requireAuth();
+const CURRENT_USER_ID = getCurrentUserId() || "default";
 
 // 大模型通过后端代理，API Key 仅存服务端环境变量
 const LLM_ENDPOINT = `${API_BASE}/llm/chat`;
@@ -3242,7 +3244,7 @@ window.loadEmergencyContacts = async function() {
   container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-muted);">加载中...</div>';
   
   try {
-    const response = await fetch(`${API_BASE}/emergency/contacts/default`);
+    const response = await fetch(`${API_BASE}/emergency/contacts/${CURRENT_USER_ID}`);
     const result = await response.json();
     
     if (!result.ok || !result.data || result.data.contacts.length === 0) {
@@ -3307,7 +3309,7 @@ function renderEmergencyContacts(contacts) {
 // 拨打紧急联系人（主要联系人）
 window.callEmergencyContact = async function() {
   try {
-    const response = await fetch(`${API_BASE}/emergency/contacts/default/primary`);
+    const response = await fetch(`${API_BASE}/emergency/contacts/${CURRENT_USER_ID}/primary`);
     const result = await response.json();
     
     if (!result.ok || !result.data || !result.data.phone) {
@@ -3573,7 +3575,7 @@ window.saveEmergencyContact = async function() {
   }
   
   try {
-    const response = await fetch(`${API_BASE}/emergency/contacts/default`, {
+    const response = await fetch(`${API_BASE}/emergency/contacts/${CURRENT_USER_ID}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -3608,7 +3610,7 @@ window.deleteEmergencyContact = async function(contactId) {
   }
   
   try {
-    const response = await fetch(`${API_BASE}/emergency/contacts/default/${contactId}`, {
+    const response = await fetch(`${API_BASE}/emergency/contacts/${CURRENT_USER_ID}/${contactId}`, {
       method: 'DELETE'
     });
     
@@ -3647,7 +3649,7 @@ window.loadFamilyMembers = async function() {
   container.innerHTML = '<p style="color: var(--text-secondary); font-size: var(--font-base);">加载中...</p>';
   
   try {
-    const response = await fetch(`${API_BASE}/family/bonds/parent/default`);
+    const response = await fetch(`${API_BASE}/family/bonds/parent/${CURRENT_USER_ID}`);
     const result = await response.json();
     
     if (!result.ok || !result.data || result.data.length === 0) {
@@ -3764,7 +3766,7 @@ window.addFamilyMember = async function() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        parent_id: 'default',
+        parent_id: CURRENT_USER_ID,
         relationship: relation,
         child_label: label || undefined,
         phone: phone || undefined
